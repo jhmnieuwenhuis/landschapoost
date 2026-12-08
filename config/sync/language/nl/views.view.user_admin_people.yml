@@ -1,0 +1,70 @@
+label: Personen
+display:
+  default:
+    display_title: Standaard
+    display_options:
+      title: Personen
+      fields:
+        user_bulk_form:
+          label: Bulk-update
+        name:
+          label: Gebruikersnaam
+        status:
+          label: Status
+          settings:
+            format_custom_false: Geblokkeerd
+            format_custom_true: Actief
+        roles_target_id:
+          label: Rollen
+        created:
+          label: 'Geregistreerd sinds'
+        access:
+          label: 'Laatste toegang'
+        operations:
+          label: Bewerkingen
+        mail:
+          separator: ', '
+      pager:
+        options:
+          tags:
+            next: 'Volgende ›'
+            previous: '‹ Vorige'
+            first: '« Eerste'
+            last: 'Laatste »'
+          expose:
+            items_per_page_label: 'Items per pagina'
+            items_per_page_options_all_label: '- Alle -'
+      exposed_form:
+        options:
+          submit_button: Filter
+          reset_button_label: 'Opnieuw instellen'
+          exposed_sorts_label: 'Sorteren op'
+          sort_asc_label: Oplopend
+          sort_desc_label: Aflopend
+      empty:
+        area_text_custom:
+          content: 'Geen personen beschikbaar.'
+      filters:
+        status:
+          group_info:
+            label: Status
+            group_items:
+              1:
+                title: Actief
+              2:
+                title: Geblokkeerd
+        roles_target_id:
+          expose:
+            label: Rol
+        permission:
+          expose:
+            label: Toegangsrechten
+      use_more_text: meer
+  page_1:
+    display_title: Pagina
+    display_options:
+      menu:
+        title: Lijst
+      tab_options:
+        title: Personen
+        description: 'Gebruikersaccounts, rollen en toegangsrechten beheren.'

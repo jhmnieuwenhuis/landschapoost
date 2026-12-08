@@ -1,0 +1,44 @@
+label: Inhoudsblokken
+display:
+  default:
+    display_title: Standaard
+    display_options:
+      title: Inhoudsblokken
+      fields:
+        info:
+          label: Blokbeschrijving
+          separator: ', '
+        type:
+          label: Bloktype
+          separator: ', '
+        changed:
+          label: Bijgewerkt
+        operations:
+          label: Bewerkingen
+      pager:
+        options:
+          tags:
+            next: 'Volgende ›'
+            previous: '‹ Vorige'
+          expose:
+            items_per_page_label: 'Items per pagina'
+            items_per_page_options_all_label: '- Alle -'
+      exposed_form:
+        options:
+          submit_button: Toepassen
+          reset_button_label: 'Opnieuw instellen'
+          exposed_sorts_label: 'Sorteren op'
+          sort_asc_label: Oplopend
+          sort_desc_label: Aflopend
+      filters:
+        info:
+          expose:
+            label: Blokbeschrijving
+        type:
+          expose:
+            label: Bloktype
+  page_1:
+    display_title: Pagina
+    display_options:
+      menu:
+        title: Blokken
