@@ -5,9 +5,9 @@ session:
 url:
   source: path_prefix
   prefixes:
-    en: en
-    nl: nl
-  domains:
-    en: ''
     nl: ''
-selected_langcode: en
+    en: en
+  domains:
+    nl: ''
+    en: ''
+selected_langcode: site_default
