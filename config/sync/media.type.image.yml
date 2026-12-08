@@ -1,0 +1,13 @@
+uuid: c8211ba5-25fb-4f45-bdb8-8f86ad49cbe1
+langcode: en
+status: true
+dependencies: {  }
+id: image
+label: Afbeelding
+description: "Foto's, één per Lightroom-export"
+source: image
+queue_thumbnail_downloads: false
+new_revision: false
+source_configuration:
+  source_field: field_media_image
+field_map: {  }

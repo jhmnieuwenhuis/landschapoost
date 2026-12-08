@@ -1,0 +1,11 @@
+uuid: 4bbd0f58-1619-4bf5-b864-9d49dbd81e20
+langcode: en
+status: true
+dependencies:
+  config:
+    - media.type.image
+id: media.image
+target_entity_type_id: media
+target_bundle: image
+default_langcode: site_default
+language_alterable: false
