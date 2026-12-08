@@ -1,5 +1,5 @@
 uuid: f26697a9-7710-4926-80f5-68f314cab814
-langcode: en
+langcode: nl
 status: true
 dependencies:
   module:
@@ -7,7 +7,7 @@ dependencies:
 _core:
   default_config_hash: LhdsoZPL_pFas2fjaAWue4zvrQ_tEVofLYtcNec-JGM
 id: node_save_action
-label: 'Save content'
+label: 'Inhoud opslaan'
 type: node
 plugin: 'entity:save_action:node'
 configuration: {  }

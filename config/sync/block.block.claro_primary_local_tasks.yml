@@ -1,5 +1,5 @@
 uuid: 4840e5b8-846d-4071-bc98-4d4458c74eb1
-langcode: en
+langcode: nl
 status: true
 dependencies:
   theme:
@@ -14,7 +14,7 @@ provider: null
 plugin: local_tasks_block
 settings:
   id: local_tasks_block
-  label: 'Primary tabs'
+  label: 'Primaire tabs'
   label_display: '0'
   provider: core
   primary: true

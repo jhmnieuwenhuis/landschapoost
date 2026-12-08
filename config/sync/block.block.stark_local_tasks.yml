@@ -1,5 +1,5 @@
 uuid: 9f96195b-0f84-4a21-af91-b5ee56b6cfa1
-langcode: en
+langcode: nl
 status: true
 dependencies:
   theme:
@@ -14,7 +14,7 @@ provider: null
 plugin: local_tasks_block
 settings:
   id: local_tasks_block
-  label: Tabs
+  label: Tabbladen
   label_display: '0'
   provider: core
   primary: true

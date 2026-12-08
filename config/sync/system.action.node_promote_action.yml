@@ -1,5 +1,5 @@
 uuid: 39c43a69-2410-4511-8ec3-5c98e241c8b2
-langcode: en
+langcode: nl
 status: true
 dependencies:
   module:
@@ -7,7 +7,7 @@ dependencies:
 _core:
   default_config_hash: N0RDBTqiK4dKoN4p4oW2j0SGWycdHyALUe9M-Ofp89U
 id: node_promote_action
-label: 'Promote content to front page'
+label: 'Inhoud op de voorpagina zichtbaar maken'
 type: node
 plugin: node_promote_action
 configuration: {  }

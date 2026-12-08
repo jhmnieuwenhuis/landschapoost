@@ -1,5 +1,5 @@
 uuid: 4ff10c18-ee92-4227-bcbe-04b4786f3033
-langcode: en
+langcode: nl
 status: false
 dependencies:
   module:
@@ -7,7 +7,7 @@ dependencies:
 _core:
   default_config_hash: Q7yUUYeRLByl-MCGveKKF_KhAtNICLCMJuKWfugCvso
 id: block_content.full
-label: Full
+label: Volledig
 description: ''
 targetEntityType: block_content
 cache: true

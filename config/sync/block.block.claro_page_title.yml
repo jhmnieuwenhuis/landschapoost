@@ -1,5 +1,5 @@
 uuid: 10e6b152-d728-4a16-b7e8-93934eb1a6b1
-langcode: en
+langcode: nl
 status: true
 dependencies:
   theme:
@@ -14,7 +14,7 @@ provider: null
 plugin: page_title_block
 settings:
   id: page_title_block
-  label: 'Page title'
+  label: Paginatitel
   label_display: '0'
   provider: core
 visibility: {  }

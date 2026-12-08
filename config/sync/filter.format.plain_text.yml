@@ -1,10 +1,10 @@
 uuid: 09d9ce05-d7a1-45d7-8a28-567eff3e2eac
-langcode: en
+langcode: nl
 status: true
 dependencies: {  }
 _core:
   default_config_hash: JLMwODO0epnA_H-jFlH9ezVfa5YBJniRv3MmLqYNl_Q
-name: 'Plain text'
+name: 'Platte tekst'
 format: plain_text
 weight: 10
 filters:

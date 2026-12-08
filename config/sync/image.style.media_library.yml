@@ -1,5 +1,5 @@
 uuid: 2ba9781b-98ad-4c2f-add0-928dcf9c698e
-langcode: en
+langcode: nl
 status: true
 dependencies:
   enforced:
@@ -8,7 +8,7 @@ dependencies:
 _core:
   default_config_hash: RLU5O05P9vuBxEQjSSs9xRH-Mu8KXEyzUHRIS2R4Lm0
 name: media_library
-label: 'Media Library thumbnail (220×220)'
+label: 'Mediabibliotheek miniatuur (220×220)'
 effects:
   75b076a8-1234-4b42-85db-bf377c4d8d5f:
     uuid: 75b076a8-1234-4b42-85db-bf377c4d8d5f

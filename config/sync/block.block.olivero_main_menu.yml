@@ -1,5 +1,5 @@
 uuid: 88fe53c0-2efa-417c-aaa7-b1849a1c1c7c
-langcode: en
+langcode: nl
 status: true
 dependencies:
   config:
@@ -18,7 +18,7 @@ provider: null
 plugin: 'system_menu_block:main'
 settings:
   id: 'system_menu_block:main'
-  label: 'Main navigation'
+  label: Hoofdnavigatie
   label_display: '0'
   provider: system
   level: 1

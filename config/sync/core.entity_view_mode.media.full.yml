@@ -1,5 +1,5 @@
 uuid: c07f51b3-b9cc-4df5-913b-ad1b27885fb2
-langcode: en
+langcode: nl
 status: false
 dependencies:
   module:
@@ -7,7 +7,7 @@ dependencies:
 _core:
   default_config_hash: dTfAUHooYV0uOVPO3saGpgv-c5PppJXDwxvwRTJOycM
 id: media.full
-label: 'Full content'
+label: 'Volledige inhoud'
 description: ''
 targetEntityType: media
 cache: true

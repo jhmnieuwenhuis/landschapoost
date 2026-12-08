@@ -1,5 +1,5 @@
 uuid: 8925fbe7-a1ce-4775-9b37-08ead459045a
-langcode: en
+langcode: nl
 status: true
 dependencies:
   module:
@@ -16,7 +16,7 @@ provider: null
 plugin: system_branding_block
 settings:
   id: system_branding_block
-  label: 'Site branding'
+  label: 'Branding van de website'
   label_display: '0'
   provider: system
   use_site_logo: true

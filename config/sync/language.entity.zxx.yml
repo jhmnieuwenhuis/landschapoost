@@ -1,11 +1,11 @@
 uuid: 827f5431-c0e0-4831-9bcd-1d3633ffb2cb
-langcode: en
+langcode: nl
 status: true
 dependencies: {  }
 _core:
   default_config_hash: 35CefWbnzaiytcg3acexxz_GTvuwIjYd_ZTcmmR-tXA
 id: zxx
-label: 'Not applicable'
+label: 'Niet van toepassing'
 direction: ltr
 weight: 3
 locked: true

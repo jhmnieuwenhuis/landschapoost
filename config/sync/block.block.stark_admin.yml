@@ -1,5 +1,5 @@
 uuid: 1a956ed5-d7b5-4953-a181-15e51450bfcd
-langcode: en
+langcode: nl
 status: true
 dependencies:
   config:
@@ -18,7 +18,7 @@ provider: null
 plugin: 'system_menu_block:admin'
 settings:
   id: 'system_menu_block:admin'
-  label: Administration
+  label: Beheer
   label_display: visible
   provider: system
   level: 1

@@ -1,5 +1,5 @@
 uuid: feefdbb5-3f59-4f1d-a74d-b3854df2158e
-langcode: en
+langcode: nl
 status: true
 dependencies:
   config:
@@ -18,7 +18,7 @@ provider: null
 plugin: 'system_menu_block:tools'
 settings:
   id: 'system_menu_block:tools'
-  label: Tools
+  label: Hulpmiddelen
   label_display: visible
   provider: system
   level: 1

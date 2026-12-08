@@ -1,11 +1,11 @@
 uuid: 7dcfab7c-f629-4ece-ab74-f0391e3f2e39
-langcode: en
+langcode: nl
 status: true
 dependencies: {  }
 _core:
   default_config_hash: eNX6lLCKDaY83nCMh20My---y03KbiFlv802DKCCpvg
 id: und
-label: 'Not specified'
+label: 'Niet gespecificeerd'
 direction: ltr
 weight: 2
 locked: true

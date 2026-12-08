@@ -1,5 +1,5 @@
 uuid: 8b6d50f9-f7a5-4dcc-95e9-6671c520983d
-langcode: en
+langcode: nl
 status: true
 dependencies:
   module:
@@ -7,7 +7,7 @@ dependencies:
 _core:
   default_config_hash: 1TFiplNN7Wmj_DtVLLLP-NLPYpZJdAswKY-vTrYgFyo
 id: user.register
-label: Register
+label: Registreren
 description: null
 targetEntityType: user
 cache: true
