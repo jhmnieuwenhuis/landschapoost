@@ -1,0 +1,9 @@
+uuid: d8cc1871-b21b-4c9d-affd-8f80e29ac0d4
+langcode: en
+status: true
+dependencies: {  }
+name: Regio
+vid: region
+description: 'Provincies met daaronder plaatsen; waar een wandeling start of een foto is gemaakt'
+weight: 0
+new_revision: false
