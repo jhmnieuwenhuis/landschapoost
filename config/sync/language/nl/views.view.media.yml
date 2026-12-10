@@ -26,9 +26,6 @@ display:
             format_custom_false: 'Niet gepubliceerd'
             format_custom_true: Gepubliceerd
           separator: ', '
-        changed:
-          label: Bijgewerkt
-          separator: ', '
         operations:
           label: Bewerkingen
       pager:

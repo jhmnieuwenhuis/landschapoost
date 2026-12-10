@@ -1,0 +1,8 @@
+name: "Landschapoost media"
+type: module
+description: "Imports Lightroom photos as Image media items."
+package: Custom
+core_version_requirement: ^11
+dependencies:
+  - drupal:media
+  - drupal:image

@@ -26,9 +26,6 @@ display:
             format_custom_false: Unpublished
             format_custom_true: Published
           separator: ', '
-        changed:
-          label: Updated
-          separator: ', '
         operations:
           label: Operations
       pager:
