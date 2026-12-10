@@ -23,6 +23,13 @@ final class LandschapoostMediaCommands extends DrushCommands
 
     use AutowireTrait;
 
+    /**
+     * File names the Lightroom export makes: 20260611-R52_0399-jpg.jpg.
+     *
+     * Only media items whose file matches this are ever deleted by the import.
+     */
+    private const LIGHTROOM_NAME = '/^\d{8}-.+-[a-z0-9]+\.jpe?g$/i';
+
     public function __construct(
         private readonly FileSystemInterface $fileSystem,
         private readonly FileRepositoryInterface $fileRepository,
@@ -50,9 +57,16 @@ final class LandschapoostMediaCommands extends DrushCommands
         $files = $this->fileSystem->scanDirectory($source, '/\.jpe?g$/i');
         ksort($files);
 
-        $counts = ['created' => 0, 'updated' => 0, 'skipped' => 0];
+        if (!$files) {
+            $this->logger()->error("No photos found in $source — nothing imported, nothing deleted.");
+            return;
+        }
+
+        $counts = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'deleted' => 0];
+        $seen = [];
 
         foreach ($files as $path => $info) {
+            $seen[$info->filename] = TRUE;
             $media = $this->findMedia($info->filename);
 
             if ($media === NULL) {
@@ -73,12 +87,14 @@ final class LandschapoostMediaCommands extends DrushCommands
         }
 
         $prefix = $dryRun ? 'Dry run — would have: ' : '';
+        $counts['deleted'] = $this->prune($seen, $dryRun);
         $this->logger()->success(sprintf(
-            '%s%d created, %d updated, %d skipped.',
+            '%s%d created, %d updated, %d skipped, %d deleted.',
             $prefix,
             $counts['created'],
             $counts['updated'],
             $counts['skipped'],
+            $counts['deleted'],
         ));
     }
 
@@ -191,5 +207,49 @@ final class LandschapoostMediaCommands extends DrushCommands
             $media->setCreatedTime($shot);
         }
         $media->save();
+    }
+    /**
+     * Deletes Image media items whose Lightroom file is no longer in private/import.
+     *
+     * @param array<string, bool> $seen
+     *   File names found in private/import during this run.
+     */
+    private function prune(array $seen, bool $dryRun): int
+    {
+        $storage = $this->entityTypeManager->getStorage('media');
+        $ids = $storage->getQuery()
+            ->accessCheck(FALSE)
+            ->condition('bundle', 'image')
+            ->execute();
+
+        $gone = [];
+        foreach ($storage->loadMultiple($ids) as $media) {
+            $file = $media->get('field_media_image')->entity;
+            if (!$file instanceof FileInterface) {
+                continue;
+            }
+            $filename = $file->getFilename();
+            if (isset($seen[$filename]) || !preg_match(self::LIGHTROOM_NAME, $filename)) {
+                continue;
+            }
+            $gone[] = [$media, $file];
+        }
+
+        if (
+            !$dryRun && count($gone) > 10
+            && !$this->io()->confirm(sprintf('Delete %d media items whose photo is gone from private/import?', count($gone)), FALSE)
+        ) {
+            $this->logger()->warning('Nothing deleted.');
+            return 0;
+        }
+
+        foreach ($gone as [$media, $file]) {
+            $this->io()->writeln("removed  {$file->getFilename()}");
+            if (!$dryRun) {
+                $media->delete();
+                $file->delete();
+            }
+        }
+        return count($gone);
     }
 }
