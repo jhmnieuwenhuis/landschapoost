@@ -1,0 +1,43 @@
+uuid: e773a2d0-c7ca-4ae6-81fc-9ef260894446
+langcode: en
+status: true
+dependencies:
+  config:
+    - filter.format.formatted_text
+  module:
+    - ckeditor5
+format: formatted_text
+editor: ckeditor5
+settings:
+  toolbar:
+    items:
+      - heading
+      - bold
+      - italic
+      - link
+      - bulletedList
+      - numberedList
+      - drupalInsertImage
+      - sourceEditing
+  plugins:
+    ckeditor5_heading:
+      enabled_headings:
+        - heading2
+        - heading3
+        - heading4
+        - heading5
+        - heading6
+    ckeditor5_imageResize:
+      allow_resize: true
+    ckeditor5_list:
+      properties:
+        reversed: true
+        startIndex: true
+        styles: true
+      multiBlock: true
+    ckeditor5_sourceEditing:
+      allowed_tags: {  }
+    media_media:
+      allow_view_mode_override: false
+image_upload:
+  status: false

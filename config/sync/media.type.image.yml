@@ -3,7 +3,7 @@ langcode: en
 status: true
 dependencies: {  }
 id: image
-label: Afbeelding
+label: Image
 description: "Foto's, één per Lightroom-export"
 source: image
 queue_thumbnail_downloads: false
