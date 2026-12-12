@@ -7,6 +7,8 @@ namespace Drupal\landschapoost_media\Hook;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Messenger\MessengerInterface;
+
 use Drupal\file\FileInterface;
 use Drupal\media\MediaInterface;
 
@@ -20,7 +22,8 @@ class LandschapoostMediaHooks
 
     public function __construct(
         private readonly EntityTypeManagerInterface $entityTypeManager,
-        private readonly FileSystemInterface $fileSystem
+        private readonly FileSystemInterface $fileSystem,
+        private readonly MessengerInterface $messenger,
     ) {}
     /**
      * Implements hook_media_presave().
@@ -32,38 +35,41 @@ class LandschapoostMediaHooks
             return;
         }
 
+        if (!$media->get('field_location')->isEmpty()) {
+            return;
+        }
+
         $file = $media->get('field_media_image')->entity;
         if (!$file instanceof FileInterface) {
+            $this->messenger->addWarning('Not a file: ' . $media->label());
             return;
         }
 
         $uri = $file->getFileUri(); // public://afbeeldingen/…
         $path = $this->fileSystem->realpath($uri);
         if ($path === false) {
+            $this->messenger->addWarning('Could not resolve file path for ' . $media->label());
             return;
         }
 
-
-        // to find info in image use :
-        // ddev drush php:eval '$p = "/var/www/html/private/import/SynchedImages/20260822-R52_0779-jpg.jpg"; getimagesize($p, $info); print_r(iptcparse($info["APP13"]));'
-
-
         getimagesize($path, $info);
         if (!isset($info['APP13'])) {
+            $this->messenger->addWarning('No IPTC data found for ' . $media->label());
             return;
         }
 
         $iptc = iptcparse($info['APP13']);
-        if ($iptc === false) {                       // guard 2: iptcparse() failed
+        if ($iptc === false) {
+            $this->messenger->addWarning('Failed to parse IPTC data for ' . $media->label());
             return;
         }
         $province = trim($iptc['2#095'][0] ?? '');
         $town = trim($iptc['2#090'][0] ?? '');
 
-        \Drupal::messenger()->addStatus($province . ' / ' . $town);
-
-
-        // \Drupal::messenger()->addStatus('fillLocation ran for ' . $media->label() . $media->id());
-        // \Drupal::messenger()->addStatus($path);
+        if ($province === '' || $town === '') {
+            $this->messenger->addWarning('Location information could not be determined for ' . $media->label());
+            return;
+        }
     }
+    private function findOrCreateTerm(string $name, int $parentId): int {}
 }
