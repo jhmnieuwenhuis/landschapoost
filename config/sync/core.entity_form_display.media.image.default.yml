@@ -3,11 +3,13 @@ langcode: en
 status: true
 dependencies:
   config:
+    - field.field.media.image.field_gps
     - field.field.media.image.field_location
     - field.field.media.image.field_media_image
     - image.style.thumbnail
     - media.type.image
   module:
+    - geofield
     - image
     - path
 id: media.image.default
@@ -20,6 +22,13 @@ content:
     weight: 10
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_gps:
+    type: geofield_latlon
+    weight: 102
+    region: content
+    settings:
+      html5_geolocation: false
     third_party_settings: {  }
   field_location:
     type: entity_reference_autocomplete

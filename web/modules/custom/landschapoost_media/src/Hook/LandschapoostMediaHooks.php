@@ -22,19 +22,20 @@ class LandschapoostMediaHooks
 
     private const VOCABULARY = 'region';
     private const FIELD_NAME = 'field_location';
+    private const GPS_FIELD = 'field_gps';
 
     public function __construct(
         private readonly EntityTypeManagerInterface $entityTypeManager,
         private readonly FileSystemInterface $fileSystem,
         private readonly MessengerInterface $messenger,
     ) {}
+
     /**
      * Implements hook_media_presave().
-     * 
+     *
      * //this hook will only be called when a media entity is saved, not when a file is saved.
      */
     #[Hook('media_presave')]
-
     public function fillLocation(MediaInterface $media): void
     {
         //is media of type image? if not, return
@@ -58,7 +59,8 @@ class LandschapoostMediaHooks
         }
 
         // Get the IPTC data from the image file.
-        getimagesize($path, $info);
+        $info = [];
+        @getimagesize($path, $info);
         if (!isset($info['APP13'])) {
             $this->messenger->addWarning('No IPTC data found for ' . $media->label());
             return;
@@ -79,7 +81,6 @@ class LandschapoostMediaHooks
         $current = $media->get(self::FIELD_NAME)->entity;        // the town term, or null when empty
         $currentTown = $current?->getName();
         $currentProvince = $current?->get('parent')->entity?->getName();
-        //$this->messenger->addWarning('Processing media: ' . $currentProvince . ' ' . $currentTown);
 
         if ($province === $currentProvince && $town === $currentTown) {
             return;
@@ -105,10 +106,10 @@ class LandschapoostMediaHooks
 
     private function findOrCreateTerm(string $name, int $parentId): int
     {
-        //$this->entityTypeManager is the service you injected in the constructor. 
+        //$this->entityTypeManager is the service you injected in the constructor.
         //It knows every entity type on the site, the list you put in section 1 of your 16n note: media, file, taxonomy_term, node and so on.
 
-        //getStorage('taxonomy_term') asks it for the storage handler of one entity type, by its machine name. 
+        //getStorage('taxonomy_term') asks it for the storage handler of one entity type, by its machine name.
         // can be any entity type, not just taxonomy_term like node or media.
         //For terms you get a TermStorage object. For 'media' you'd get the media storage, for 'file' the file storage.
 
@@ -122,14 +123,12 @@ class LandschapoostMediaHooks
             'name' => $name,
             'parent' => $parentId,
         ]);
-        //$this->messenger->addWarning('existing terms: ' . implode(', ', array_keys($existing)));
 
         // If it exists, return its ID.
         if (!empty($existing)) {
             $term = reset($existing);
             return (int) $term->id();
         }
-        //$this->messenger->addWarning('Creating new term: ' . $name . ' under parent ID: ' . $parentId);
 
         // Create and save the new term if it does not exist.
         $term = $storage->create([
@@ -141,5 +140,67 @@ class LandschapoostMediaHooks
         $this->messenger->addStatus('New term created: ' . $term->label() . ' with ID: ' . $term->id());
 
         return (int) $term->id();
+    }
+
+    /**
+     * Fills field_gps from the EXIF GPS data in the image file.
+     *
+     * GPS lives in EXIF, not IPTC, so this does not depend on the IPTC block.
+     */
+    #[Hook('media_presave')]
+    public function fillGps(MediaInterface $media): void
+    {
+        if ($media->bundle() !== 'image' || !$media->hasField(self::GPS_FIELD)) {
+            return;
+        }
+
+        $file = $media->get('field_media_image')->entity;
+        if (!$file instanceof FileInterface) {
+            return;
+        }
+
+        $path = $this->fileSystem->realpath($file->getFileUri());
+        if ($path === false) {
+            return; // fillLocation() already warns about this
+        }
+
+        $exif = @exif_read_data($path, 'GPS', true);
+        if (empty($exif['GPS']['GPSLatitude']) || empty($exif['GPS']['GPSLongitude'])) {
+            // No GPS in the file: Lightroom wins, so remove any old coordinates.
+            if (!$media->get(self::GPS_FIELD)->isEmpty()) {
+                $media->set(self::GPS_FIELD, NULL);
+                $this->messenger->addStatus('GPS removed for ' . $media->label());
+            }
+            return;
+        }
+
+        $lat = $this->gpsToDecimal($exif['GPS']['GPSLatitude'], $exif['GPS']['GPSLatitudeRef'] ?? 'N');
+        $lon = $this->gpsToDecimal($exif['GPS']['GPSLongitude'], $exif['GPS']['GPSLongitudeRef'] ?? 'E');
+
+        // Only touch the field if the coordinates actually moved (~1 cm tolerance).
+        $item = $media->get(self::GPS_FIELD)->first();
+        if ($item && abs((float) $item->lat - $lat) < 1e-7 && abs((float) $item->lon - $lon) < 1e-7) {
+            return;
+        }
+
+        // WKT: longitude first.
+        $media->set(self::GPS_FIELD, sprintf('POINT(%.7F %.7F)', $lon, $lat));
+    }
+
+    /**
+     * Converts an EXIF degrees/minutes/seconds array to decimal degrees.
+     */
+    private function gpsToDecimal(array $coord, string $ref): float
+    {
+        $parts = array_map(static function ($val): float {
+            $f = explode('/', (string) $val);
+            return count($f) === 2 && (float) $f[1] != 0.0
+                ? (float) $f[0] / (float) $f[1]
+                : (float) $val;
+        }, $coord);
+
+        $decimal = ($parts[0] ?? 0) + ($parts[1] ?? 0) / 60 + ($parts[2] ?? 0) / 3600;
+
+        return in_array($ref, ['S', 'W'], true) ? -$decimal : $decimal;
     }
 }

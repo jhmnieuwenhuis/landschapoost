@@ -1,0 +1,21 @@
+uuid: dd8667d2-1e49-4f00-b66b-18882fc0fb74
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_gps
+    - media.type.image
+  module:
+    - geofield
+id: media.image.field_gps
+field_name: field_gps
+entity_type: media
+bundle: image
+label: GPS-locatie
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: geofield

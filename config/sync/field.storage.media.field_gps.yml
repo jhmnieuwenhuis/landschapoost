@@ -1,0 +1,20 @@
+uuid: ed5f4ed9-8586-4084-80c1-6fcfadeda7a4
+langcode: en
+status: true
+dependencies:
+  module:
+    - geofield
+    - media
+id: media.field_gps
+field_name: field_gps
+entity_type: media
+type: geofield
+settings:
+  backend: geofield_backend_default
+module: geofield
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false
