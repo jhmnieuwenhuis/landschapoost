@@ -30,16 +30,15 @@ class LandschapoostMediaHooks
     ) {}
     /**
      * Implements hook_media_presave().
+     * 
+     * //this hook will only be called when a media entity is saved, not when a file is saved.
      */
     #[Hook('media_presave')]
+
     public function fillLocation(MediaInterface $media): void
     {
         //is media of type image? if not, return
         if ($media->bundle() !== 'image') {
-            return;
-        }
-        // Check if the field is empty. If not, we don't want to overwrite it.
-        if (!$media->get(self::FIELD_NAME)->isEmpty()) {
             return;
         }
 
@@ -76,11 +75,23 @@ class LandschapoostMediaHooks
         $province = trim($iptc['2#095'][0] ?? '');
         $town = trim($iptc['2#090'][0] ?? '');
 
+        //self means "this class". You need it because a constant belongs to the class, not to one object made from it.
+        $current = $media->get(self::FIELD_NAME)->entity;        // the town term, or null when empty
+        $currentTown = $current?->getName();
+        $currentProvince = $current?->get('parent')->entity?->getName();
+        //$this->messenger->addWarning('Processing media: ' . $currentProvince . ' ' . $currentTown);
+
+        if ($province === $currentProvince && $town === $currentTown) {
+            return;
+        }
+
         // Check if the province or town are empty. If they are, we can't proceed.
         if ($province === '' || $town === '') {
             $this->messenger->addWarning('Location information could not be determined for ' . $media->label());
             return;
         }
+
+        $this->messenger->addStatus('Location set from: ' . $currentProvince . ':' . $currentTown . ' to: ' . $province . ':' . $town);
 
         // 1. Find or create the root province term (parent = 0).
         $provinceTid = $this->findOrCreateTerm($province, 0);
@@ -88,7 +99,7 @@ class LandschapoostMediaHooks
         // 2. Find or create the town term under the province.
         $townTid = $this->findOrCreateTerm($town, $provinceTid);
 
-        // 3. Assign the town term (or both [$provinceTid, $townTid] if multi-value).
+        // 3. Assign the town term to the media entity's field_location.
         $media->set(self::FIELD_NAME, ['target_id' => $townTid]);
     }
 
@@ -111,14 +122,14 @@ class LandschapoostMediaHooks
             'name' => $name,
             'parent' => $parentId,
         ]);
-        $this->messenger->addWarning('existing terms: ' . implode(', ', array_keys($existing)));
+        //$this->messenger->addWarning('existing terms: ' . implode(', ', array_keys($existing)));
 
         // If it exists, return its ID.
         if (!empty($existing)) {
             $term = reset($existing);
             return (int) $term->id();
         }
-        $this->messenger->addWarning('Creating new term: ' . $name . ' under parent ID: ' . $parentId);
+        //$this->messenger->addWarning('Creating new term: ' . $name . ' under parent ID: ' . $parentId);
 
         // Create and save the new term if it does not exist.
         $term = $storage->create([
@@ -127,7 +138,7 @@ class LandschapoostMediaHooks
             'parent' => [$parentId],
         ]);
         $term->save();
-        $this->messenger->addWarning('New term created: ' . $term->label() . ' with ID: ' . $term->id());
+        $this->messenger->addStatus('New term created: ' . $term->label() . ' with ID: ' . $term->id());
 
         return (int) $term->id();
     }
