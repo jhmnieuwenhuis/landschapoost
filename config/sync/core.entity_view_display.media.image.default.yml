@@ -3,36 +3,19 @@ langcode: en
 status: true
 dependencies:
   config:
+    - field.field.media.image.field_collections
     - field.field.media.image.field_gps
     - field.field.media.image.field_location
     - field.field.media.image.field_media_image
     - image.style.large
     - media.type.image
   module:
-    - geofield
     - image
 id: media.image.default
 targetEntityType: media
 bundle: image
 mode: default
 content:
-  field_gps:
-    type: geofield_default
-    label: above
-    settings:
-      output_format: wkt
-      output_escape: true
-    third_party_settings: {  }
-    weight: 2
-    region: content
-  field_location:
-    type: entity_reference_label
-    label: above
-    settings:
-      link: true
-    third_party_settings: {  }
-    weight: 1
-    region: content
   field_media_image:
     type: image
     label: visually_hidden
@@ -46,6 +29,9 @@ content:
     region: content
 hidden:
   created: true
+  field_collections: true
+  field_gps: true
+  field_location: true
   langcode: true
   name: true
   thumbnail: true

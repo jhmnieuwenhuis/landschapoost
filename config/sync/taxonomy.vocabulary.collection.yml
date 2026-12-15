@@ -1,0 +1,9 @@
+uuid: 161a6987-ea01-484a-ba41-70de3f9699e0
+langcode: en
+status: true
+dependencies: {  }
+name: Collecties
+vid: collection
+description: 'Lightroom-collecties, gespiegeld door de import'
+weight: 0
+new_revision: false

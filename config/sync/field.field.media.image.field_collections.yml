@@ -1,0 +1,29 @@
+uuid: 6f77bb56-9f83-48dc-97b3-33c491e9f6ff
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_collections
+    - media.type.image
+    - taxonomy.vocabulary.collection
+id: media.image.field_collections
+field_name: field_collections
+entity_type: media
+bundle: image
+label: Collecties
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      collection: collection
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference
