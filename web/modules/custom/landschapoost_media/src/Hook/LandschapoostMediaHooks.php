@@ -20,6 +20,10 @@ class LandschapoostMediaHooks
     // for file you would look in web/core/modules/file/src/FileInterface.php
     //
 
+    // Constants and constructor
+    // The names this class works with, and the three services Drupal injects
+    // (constructor property promotion: each parameter is also a private property).
+
     private const VOCABULARY = 'region';
     private const FIELD_NAME = 'field_location';
     private const GPS_FIELD = 'field_gps';
@@ -30,6 +34,11 @@ class LandschapoostMediaHooks
         private readonly MessengerInterface $messenger,
     ) {}
 
+    // fillLocation() — IPTC province + town → field_location
+    // Runs on every save of an Image. Reads province (2#095) and town (2#090)
+    // from the IPTC block; Lightroom wins: a different place replaces the
+    // current Location, the same place changes nothing.
+
     /**
      * Implements hook_media_presave().
      *
@@ -38,6 +47,7 @@ class LandschapoostMediaHooks
     #[Hook('media_presave')]
     public function fillLocation(MediaInterface $media): void
     {
+        // Guards: only Image media with a real file on disk
         //is media of type image? if not, return
         if ($media->bundle() !== 'image') {
             return;
@@ -58,6 +68,10 @@ class LandschapoostMediaHooks
             return;
         }
 
+        // Read IPTC: APP13 block → province and town
+        // getimagesize() fills $info with the file's APP blocks; IPTC is in APP13.
+        // The @ hides PHP warnings for odd files (the checks below handle them).
+
         // Get the IPTC data from the image file.
         $info = [];
         @getimagesize($path, $info);
@@ -77,6 +91,10 @@ class LandschapoostMediaHooks
         $province = trim($iptc['2#095'][0] ?? '');
         $town = trim($iptc['2#090'][0] ?? '');
 
+        // Compare with the current Location — stop when nothing changed
+        // The field holds the town term; the province is that term's parent.
+        // ?-> (nullsafe) gives null instead of an error when the field is empty.
+
         //self means "this class". You need it because a constant belongs to the class, not to one object made from it.
         $current = $media->get(self::FIELD_NAME)->entity;        // the town term, or null when empty
         $currentTown = $current?->getName();
@@ -92,6 +110,10 @@ class LandschapoostMediaHooks
             return;
         }
 
+        // Set the new Location: province term, town term under it
+        // No $media->save() here: presave runs during the save, so setting the
+        // field is enough — Drupal stores it right after this hook.
+
         $this->messenger->addStatus('Location set from: ' . $currentProvince . ':' . $currentTown . ' to: ' . $province . ':' . $town);
 
         // 1. Find or create the root province term (parent = 0).
@@ -103,6 +125,10 @@ class LandschapoostMediaHooks
         // 3. Assign the town term to the media entity's field_location.
         $media->set(self::FIELD_NAME, ['target_id' => $townTid]);
     }
+
+    // findOrCreateTerm() — look up a Regio term by name + parent, create it when missing
+    // Name AND parent together, so Hengelo (Overijssel) and Hengelo (Gelderland)
+    // stay two separate terms. Returns the term ID.
 
     private function findOrCreateTerm(string $name, int $parentId): int
     {
@@ -116,6 +142,7 @@ class LandschapoostMediaHooks
         //$storage keeps it in a variable, because the method uses it twice: once to search, once to create.
         $storage = $this->entityTypeManager->getStorage('taxonomy_term');
 
+        // Look it up
         // Check if a term with this exact name and parent already exists in the vocabulary.
         // searches for terms with these values, returns an array keyed by ID
         $existing = $storage->loadByProperties([
@@ -130,6 +157,7 @@ class LandschapoostMediaHooks
             return (int) $term->id();
         }
 
+        // Create it
         // Create and save the new term if it does not exist.
         $term = $storage->create([
             'vid' => self::VOCABULARY,
@@ -142,6 +170,11 @@ class LandschapoostMediaHooks
         return (int) $term->id();
     }
 
+    // fillGps() — EXIF GPS → field_gps
+    // A second presave hook on the same event: GPS is EXIF, not IPTC, so it must
+    // also work for a file without an IPTC block (fillLocation() stops early there).
+    // Lightroom wins: no GPS in the file empties the field (privacy).
+
     /**
      * Fills field_gps from the EXIF GPS data in the image file.
      *
@@ -150,6 +183,7 @@ class LandschapoostMediaHooks
     #[Hook('media_presave')]
     public function fillGps(MediaInterface $media): void
     {
+        // Guards: Image with field_gps and a real file
         if ($media->bundle() !== 'image' || !$media->hasField(self::GPS_FIELD)) {
             return;
         }
@@ -164,6 +198,9 @@ class LandschapoostMediaHooks
             return; // fillLocation() already warns about this
         }
 
+        // Read EXIF GPS — none in the file: empty the field
+        // 'GPS' = only read when the file has a GPS section; true = return it as
+        // sub-arrays per section, so the values are under $exif['GPS'][...].
         $exif = @exif_read_data($path, 'GPS', true);
         if (empty($exif['GPS']['GPSLatitude']) || empty($exif['GPS']['GPSLongitude'])) {
             // No GPS in the file: Lightroom wins, so remove any old coordinates.
@@ -174,8 +211,13 @@ class LandschapoostMediaHooks
             return;
         }
 
+        // Convert to decimal degrees
         $lat = $this->gpsToDecimal($exif['GPS']['GPSLatitude'], $exif['GPS']['GPSLatitudeRef'] ?? 'N');
         $lon = $this->gpsToDecimal($exif['GPS']['GPSLongitude'], $exif['GPS']['GPSLongitudeRef'] ?? 'E');
+
+        // Unchanged? Stop — otherwise store as WKT POINT
+        // Floats are compared with a tolerance, never with ===: tiny rounding
+        // differences would otherwise count as a change on every save.
 
         // Only touch the field if the coordinates actually moved (~1 cm tolerance).
         $item = $media->get(self::GPS_FIELD)->first();
@@ -184,14 +226,20 @@ class LandschapoostMediaHooks
         }
 
         // WKT: longitude first.
+        // %F always writes a dot as decimal separator, whatever the locale.
         $media->set(self::GPS_FIELD, sprintf('POINT(%.7F %.7F)', $lon, $lat));
     }
+
+    // gpsToDecimal() — EXIF degrees/minutes/seconds → one decimal number
+    // EXIF stores each part as a fraction string, e.g. ['52/1', '21/1', '3012/100'].
+    // Result: degrees + minutes / 60 + seconds / 3600; South and West are negative.
 
     /**
      * Converts an EXIF degrees/minutes/seconds array to decimal degrees.
      */
     private function gpsToDecimal(array $coord, string $ref): float
     {
+        // Each 'a/b' → a / b; a plain number stays as it is; b = 0 never divides.
         $parts = array_map(static function ($val): float {
             $f = explode('/', (string) $val);
             return count($f) === 2 && (float) $f[1] != 0.0
