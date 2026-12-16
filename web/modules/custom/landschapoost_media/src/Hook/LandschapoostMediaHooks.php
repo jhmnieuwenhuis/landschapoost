@@ -33,7 +33,7 @@ class LandschapoostMediaHooks
         private readonly FileSystemInterface $fileSystem,
         private readonly MessengerInterface $messenger,
     ) {}
-
+    
     // fillLocation() — IPTC province + town → field_location
     // Runs on every save of an Image. Reads province (2#095) and town (2#090)
     // from the IPTC block; Lightroom wins: a different place replaces the
@@ -169,7 +169,7 @@ class LandschapoostMediaHooks
 
         return (int) $term->id();
     }
-
+    
     // fillGps() — EXIF GPS → field_gps
     // A second presave hook on the same event: GPS is EXIF, not IPTC, so it must
     // also work for a file without an IPTC block (fillLocation() stops early there).
@@ -229,7 +229,7 @@ class LandschapoostMediaHooks
         // %F always writes a dot as decimal separator, whatever the locale.
         $media->set(self::GPS_FIELD, sprintf('POINT(%.7F %.7F)', $lon, $lat));
     }
-
+    
     // gpsToDecimal() — EXIF degrees/minutes/seconds → one decimal number
     // EXIF stores each part as a fraction string, e.g. ['52/1', '21/1', '3012/100'].
     // Result: degrees + minutes / 60 + seconds / 3600; South and West are negative.
