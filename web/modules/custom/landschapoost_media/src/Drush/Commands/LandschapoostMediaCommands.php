@@ -36,6 +36,15 @@ final class LandschapoostMediaCommands extends DrushCommands
     // \.jpe?g$    ends in .jpg or .jpeg; /i = upper or lower case
     private const LIGHTROOM_NAME = '/^\d{8}-.+-[a-z0-9]+\.jpe?g$/i';
 
+    // Collections: the vocabulary and the field on Image that the import fills
+    // from the folder a photo is in (document 18, part 7b).
+    private const COLLECTION_VOCABULARY = 'collection';
+    private const COLLECTION_FIELD = 'field_collections';
+
+    // Term IDs already looked up in this run, keyed by folder path
+    // ('Gebouwen/Molens' => 12), so each folder is looked up only once.
+    private array $collectionTerms = [];
+
     // The three services this command uses, filled in by AutowireTrait:
     // fileSystem (folders, copying, paths), fileRepository (writing a file and
     // creating its File entity) and entityTypeManager (loading/creating media).
@@ -65,7 +74,7 @@ final class LandschapoostMediaCommands extends DrushCommands
         $source = Drush::bootstrapManager()->getComposerRoot() . '/private/import';
 
         if (!is_dir($source)) {
-            $this->logger()->error("Source folder $source does not exist.");
+            $this->()->error("Source folder $source does not exist.");
             return;
         }
 
@@ -82,15 +91,26 @@ final class LandschapoostMediaCommands extends DrushCommands
             return;
         }
 
-        $counts = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'deleted' => 0];
+        $counts = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'deleted' => 0, 'collections' => 0];
         // Every file name found in this run; prune() uses it afterwards to find
         // media items whose photo is gone.
         $seen = [];
+
+        // Per file name, every folder it was found in: one photo can be in
+        // several collections, so it arrives once per folder.
+        $collections = [];
 
         // Per photo: no media item yet → create; file newer than the last
         // import → update; otherwise skip. With --dry-run only the report runs.
         foreach ($files as $path => $info) {
             $seen[$info->filename] = TRUE;
+            // The folder below private/import, e.g. 'Gebouwen/Molens'. A photo
+            // directly in private/import has none and gets no collection.
+            $relativeDir = trim(substr(dirname($path), strlen($source)), '/');
+            $collections[$info->filename] ??= [];
+            if ($relativeDir !== '') {
+                $collections[$info->filename][$relativeDir] = TRUE;
+            }
             $media = $this->findMedia($info->filename);
 
             if ($media === NULL) {
@@ -110,19 +130,127 @@ final class LandschapoostMediaCommands extends DrushCommands
             }
         }
 
+        // Collections: after create/update, so every photo has its media item.
+        $counts['collections'] = $this->syncCollections($collections, $dryRun);
+
+
         // Delete what's gone from Lightroom, then one summary line.
         $prefix = $dryRun ? 'Dry run — would have: ' : '';
         $counts['deleted'] = $this->prune($seen, $dryRun);
         $this->logger()->success(sprintf(
-            '%s%d created, %d updated, %d skipped, %d deleted.',
+            '%s%d created, %d updated, %d skipped, %d deleted, %d collections changed.',
             $prefix,
             $counts['created'],
             $counts['updated'],
             $counts['skipped'],
             $counts['deleted'],
+            $counts['collections'],
         ));
     }
 
+    /**
+     * The Collecties term for a folder path below private/import.
+     *
+     * 'Gebouwen/Molens' → the term Molens under the term Gebouwen. Each level is
+     * found by name + parent, so Infra under Water and Infra under
+     * Landschapselementen stay two terms. Missing terms are created, unless
+     * $create is FALSE (dry run): then NULL means "would be created".
+     */
+    private function termIdForPath(string $relativeDir, bool $create): ?int
+    {
+        if (isset($this->collectionTerms[$relativeDir])) {
+            return $this->collectionTerms[$relativeDir];
+        }
+
+        $storage = $this->entityTypeManager->getStorage('taxonomy_term');
+        $parentId = 0;   // 0 = top level
+
+        // Walk the path one folder at a time: Gebouwen, then Molens under it.
+        foreach (explode('/', $relativeDir) as $name) {
+            $existing = $storage->loadByProperties([
+                'vid' => self::COLLECTION_VOCABULARY,
+                'name' => $name,
+                'parent' => $parentId,
+            ]);
+
+            if ($existing) {
+                $parentId = (int) reset($existing)->id();
+                continue;
+            }
+
+            // Not there yet. In a dry run, stop: nothing may be created.
+            if (!$create) {
+                return NULL;
+            }
+
+            $term = $storage->create([
+                'vid' => self::COLLECTION_VOCABULARY,
+                'name' => $name,
+                'parent' => [$parentId],
+            ]);
+            $term->save();
+            $this->io()->writeln("term     {$relativeDir}: new collection term '{$name}'");
+            $parentId = (int) $term->id();
+        }
+
+        return $this->collectionTerms[$relativeDir] = $parentId;
+    }
+    /**
+     * Gives each photo exactly the collections it was found in during this run.
+     *
+     * @param array<string, array<string, bool>> $collections
+     *   File name => [folder path => TRUE, …], e.g.
+     *   '20260611-R52_0399-jpg.jpg' => ['Landschapselementen/Rust & uitkijk' => TRUE, …].
+     */
+    private function syncCollections(array $collections, bool $dryRun): int
+    {
+        $changed = 0;
+
+        foreach ($collections as $filename => $dirs) {
+            $media = $this->findMedia($filename);
+            // No media item: a new photo in a dry run (nothing was created).
+            if ($media === NULL || !$media->hasField(self::COLLECTION_FIELD)) {
+                continue;
+            }
+
+            // The term IDs this photo should have. In a dry run a missing term
+            // gives NULL; that alone means the photo would change.
+            $wanted = [];
+            $missing = FALSE;
+            foreach (array_keys($dirs) as $dir) {
+                $tid = $this->termIdForPath($dir, !$dryRun);
+                if ($tid === NULL) {
+                    $missing = TRUE;
+                } else {
+                    $wanted[] = $tid;
+                }
+            }
+            $wanted = array_values(array_unique($wanted));
+            sort($wanted);
+
+            // The term IDs it has now.
+            $current = array_map('intval', array_column($media->get(self::COLLECTION_FIELD)->getValue(), 'target_id'));
+            sort($current);
+
+            // Same set (order doesn't matter, hence the sort): nothing to do.
+            if (!$missing && $wanted === $current) {
+                continue;
+            }
+
+            $dirList = array_keys($dirs);
+            sort($dirList);
+            $this->io()->writeln("collect  {$filename}: " . implode(', ', $dirList));
+            $changed++;
+
+            if (!$dryRun) {
+                // Replace the whole list; Drupal stores the new set on save.
+                $media->set(self::COLLECTION_FIELD, array_map(static fn(int $tid): array => ['target_id' => $tid], $wanted));
+                $media->save();
+            }
+        }
+
+        return $changed;
+    }
     /**
      * Finds the Image media item whose image file has this file name.
      */
@@ -246,6 +374,7 @@ final class LandschapoostMediaCommands extends DrushCommands
         // Throw away the resized versions (thumbnails etc.) of the old photo;
         // Drupal makes new ones from the new file on the next page view.
         foreach ($this->entityTypeManager->getStorage('image_style')->loadMultiple() as $style) {
+            /** @var \Drupal\image\ImageStyleInterface $style */
             $style->flush($uri);
         }
 
@@ -283,6 +412,7 @@ final class LandschapoostMediaCommands extends DrushCommands
         // names) are never touched.
         $gone = [];
         foreach ($storage->loadMultiple($ids) as $media) {
+            /** @var \Drupal\media\MediaInterface $media */
             $file = $media->get('field_media_image')->entity;
             if (!$file instanceof FileInterface) {
                 continue;
