@@ -74,7 +74,7 @@ final class LandschapoostMediaCommands extends DrushCommands
         $source = Drush::bootstrapManager()->getComposerRoot() . '/private/import';
 
         if (!is_dir($source)) {
-            $this->()->error("Source folder $source does not exist.");
+            $this->logger()->error("Source folder $source does not exist.");
             return;
         }
 
