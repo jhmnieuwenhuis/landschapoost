@@ -95,7 +95,6 @@ final class LandschapoostMediaCommands extends DrushCommands
         // Every file name found in this run; prune() uses it afterwards to find
         // media items whose photo is gone.
         $seen = [];
-
         // Per file name, every folder it was found in: one photo can be in
         // several collections, so it arrives once per folder.
         $collections = [];
@@ -104,13 +103,20 @@ final class LandschapoostMediaCommands extends DrushCommands
         // import → update; otherwise skip. With --dry-run only the report runs.
         foreach ($files as $path => $info) {
             $seen[$info->filename] = TRUE;
-            // The folder below private/import, e.g. 'Gebouwen/Molens'. A photo
-            // directly in private/import has none and gets no collection.
+
+            // The folder below private/import, e.g.
+            // 'Lightroom-20260908/Onderwerpen/Dieren/Alle'. The first level is the
+            // Lightroom catalogue (each catalogue publishes into its own root),
+            // not a collection: drop it → 'Onderwerpen/Dieren/Alle'.
+            // A photo directly in a catalogue root has no collection.
             $relativeDir = trim(substr(dirname($path), strlen($source)), '/');
+            $parts = explode('/', $relativeDir, 2);
+            $relativeDir = $parts[1] ?? '';
             $collections[$info->filename] ??= [];
             if ($relativeDir !== '') {
                 $collections[$info->filename][$relativeDir] = TRUE;
             }
+
             $media = $this->findMedia($info->filename);
 
             if ($media === NULL) {
@@ -132,7 +138,6 @@ final class LandschapoostMediaCommands extends DrushCommands
 
         // Collections: after create/update, so every photo has its media item.
         $counts['collections'] = $this->syncCollections($collections, $dryRun);
-
 
         // Delete what's gone from Lightroom, then one summary line.
         $prefix = $dryRun ? 'Dry run — would have: ' : '';
@@ -195,6 +200,7 @@ final class LandschapoostMediaCommands extends DrushCommands
 
         return $this->collectionTerms[$relativeDir] = $parentId;
     }
+
     /**
      * Gives each photo exactly the collections it was found in during this run.
      *
@@ -251,6 +257,7 @@ final class LandschapoostMediaCommands extends DrushCommands
 
         return $changed;
     }
+
     /**
      * Finds the Image media item whose image file has this file name.
      */
