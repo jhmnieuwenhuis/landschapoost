@@ -30,11 +30,10 @@ final class LandschapoostMediaCommands extends DrushCommands
      *
      * Only media items whose file matches this are ever deleted by the import.
      */
-    // ^\d{8}      eight digits: the date (20260611)
-    // -.+-        the original name between dashes (R52_0399)
-    // [a-z0-9]+   the source extension (jpg, cr3, tif)
-    // \.jpe?g$    ends in .jpg or .jpeg; /i = upper or lower case
-    private const LIGHTROOM_NAME = '/^\d{8}-.+-[a-z0-9]+\.jpe?g$/i';
+    // Every .jpg/.jpeg counts as a Lightroom export: since 16 December 2026 all
+    // images come from Lightroom (two catalogues, different naming), so any
+    // Image whose file is gone from private/import may be deleted.
+    private const LIGHTROOM_NAME = '/\.jpe?g$/i';
 
     // Collections: the vocabulary and the field on Image that the import fills
     // from the folder a photo is in (document 18, part 7b).
