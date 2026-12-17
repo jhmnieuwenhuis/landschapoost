@@ -1,22 +1,22 @@
-uuid: eadcf530-b3d4-42c9-9fca-b02a5558bfaf
-langcode: nl
+uuid: 91a3726b-f331-41c1-9c74-a8d865561e8c
+langcode: en
 status: true
 dependencies:
   module:
     - system
   theme:
-    - claro
+    - default_admin
 _core:
-  default_config_hash: a0Yyx1GeyKarZ4T_yXQBR_ZFKnXiFLtxAb6gWLd8nr0
-id: claro_content
-theme: claro
+  default_config_hash: A0bSgTfhz7M_3ljjCoyrdKWwh-8s_9VsLVJzb4fzE3c
+id: default_admin_content
+theme: default_admin
 region: content
 weight: 0
 provider: null
 plugin: system_main_block
 settings:
   id: system_main_block
-  label: 'Primaire inhoud van de pagina'
+  label: 'Main page content'
   label_display: '0'
   provider: system
 visibility: {  }

@@ -21,6 +21,7 @@
         "drupal/core-recipe-unpack": "^11.4",
         "drupal/core-recommended": "^11.4",
         "drupal/geofield": "^10.3",
+        "drupal/olivero": "^2.0",
         "drush/drush": "^13.7"
     },
     "conflict": {
