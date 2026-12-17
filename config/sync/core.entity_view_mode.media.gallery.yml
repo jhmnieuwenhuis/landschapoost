@@ -1,0 +1,11 @@
+uuid: f5fe5e64-ca8f-42cf-b198-2f1908f8bbfd
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.gallery
+label: Gallery
+description: 'for image galleries'
+targetEntityType: media
+cache: true
