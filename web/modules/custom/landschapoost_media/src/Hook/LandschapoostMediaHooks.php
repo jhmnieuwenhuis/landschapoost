@@ -8,6 +8,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\landschapoost_media\PhotoMetadataReader;
 
 use Drupal\file\FileInterface;
 use Drupal\media\MediaInterface;
@@ -27,11 +28,23 @@ class LandschapoostMediaHooks
     private const VOCABULARY = 'region';
     private const FIELD_NAME = 'field_location';
     private const GPS_FIELD = 'field_gps';
+    // Photo details: field on Image => key in the reader's result.
+    private const DETAIL_FIELDS = [
+        'field_title'        => 'title',
+        'field_caption'      => 'caption',
+        'field_sublocation'  => 'sublocation',
+        'field_exposure'     => 'exposure',
+        'field_aperture'     => 'aperture',
+        'field_iso'          => 'iso',
+        'field_focal_length' => 'focal_length',
+    ];
 
     public function __construct(
         private readonly EntityTypeManagerInterface $entityTypeManager,
         private readonly FileSystemInterface $fileSystem,
         private readonly MessengerInterface $messenger,
+        private readonly PhotoMetadataReader $metadataReader,   // photo details (part 9, step 3)
+
     ) {}
     
     // fillLocation() — IPTC province + town → field_location
@@ -250,5 +263,64 @@ class LandschapoostMediaHooks
         $decimal = ($parts[0] ?? 0) + ($parts[1] ?? 0) / 60 + ($parts[2] ?? 0) / 3600;
 
         return in_array($ref, ['S', 'W'], true) ? -$decimal : $decimal;
+    }
+        // fillDetails() — title, caption, sublocation and shooting data → seven fields
+    // Runs on every save of an Image, like fillLocation() and fillGps().
+    // Lightroom wins: a value in the file is set or updated, no value empties the field.
+
+    /**
+     * Fills the photo-detail fields from the file (document 18, part 9, step 3).
+     */
+    #[Hook('media_presave')]
+    public function fillDetails(MediaInterface $media): void
+    {
+        // Guards: only Image media with a real file on disk (same as fillGps()).
+        if ($media->bundle() !== 'image') {
+            return;
+        }
+        $file = $media->get('field_media_image')->entity;
+        if (!$file instanceof FileInterface) {
+            return;
+        }
+        $path = $this->fileSystem->realpath($file->getFileUri());
+        if ($path === false) {
+            return; // fillLocation() already warns about this
+        }
+
+        // Read the file once; every value is NULL when it isn't in the file.
+        $values = $this->metadataReader->read($path);
+
+        foreach (self::DETAIL_FIELDS as $field => $key) {
+            // Code deployed before its config? Then the field doesn't exist yet: skip.
+            if (!$media->hasField($field)) {
+                continue;
+            }
+            // Only touch a field whose value really changes.
+            if ($this->sameValue($media->get($field)->value, $values[$key])) {
+                continue;
+            }
+            // NULL empties the field — Lightroom wins, as with GPS.
+            $media->set($field, $values[$key]);
+        }
+    }
+
+    /**
+     * TRUE when the stored value and the value from the file are the same.
+     *
+     * The database gives text ('8.0', '800'); the reader gives numbers (8.0, 800).
+     * So numbers are compared as numbers, with a small tolerance, never with ===.
+     */
+    private function sameValue(mixed $current, mixed $new): bool
+    {
+        if ($current === null || $current === '') {
+            return $new === null;              // both empty → same
+        }
+        if ($new === null) {
+            return false;                      // stored, but gone from the file
+        }
+        if (is_int($new) || is_float($new)) {
+            return is_numeric($current) && abs((float) $current - (float) $new) < 0.001;
+        }
+        return (string) $current === (string) $new;
     }
 }

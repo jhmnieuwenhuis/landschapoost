@@ -1,0 +1,6 @@
+services:
+  # The photo details reader (document 18, part 9, step 3).
+  landschapoost_media.photo_metadata_reader:
+    class: Drupal\landschapoost_media\PhotoMetadataReader
+  # Alias by class name, so a constructor can ask for it by type (autowiring).
+  Drupal\landschapoost_media\PhotoMetadataReader: '@landschapoost_media.photo_metadata_reader'
