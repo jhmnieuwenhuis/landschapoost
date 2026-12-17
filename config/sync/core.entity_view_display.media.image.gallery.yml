@@ -4,10 +4,17 @@ status: true
 dependencies:
   config:
     - core.entity_view_mode.media.gallery
+    - field.field.media.image.field_aperture
+    - field.field.media.image.field_caption
     - field.field.media.image.field_collections
+    - field.field.media.image.field_exposure
+    - field.field.media.image.field_focal_length
     - field.field.media.image.field_gps
+    - field.field.media.image.field_iso
     - field.field.media.image.field_location
     - field.field.media.image.field_media_image
+    - field.field.media.image.field_sublocation
+    - field.field.media.image.field_title
     - image.style.large
     - media.type.image
   module:
@@ -54,9 +61,16 @@ content:
     weight: 0
     region: content
 hidden:
+  field_aperture: true
+  field_caption: true
   field_collections: true
+  field_exposure: true
+  field_focal_length: true
   field_gps: true
+  field_iso: true
   field_location: true
+  field_sublocation: true
+  field_title: true
   langcode: true
   name: true
   thumbnail: true

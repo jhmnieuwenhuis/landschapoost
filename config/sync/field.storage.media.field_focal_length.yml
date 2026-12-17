@@ -1,0 +1,20 @@
+uuid: 6c451f29-e623-451b-80f5-1f3e45d4a9f2
+langcode: nl
+status: true
+dependencies:
+  module:
+    - media
+id: media.field_focal_length
+field_name: field_focal_length
+entity_type: media
+type: integer
+settings:
+  unsigned: false
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

@@ -1,0 +1,23 @@
+uuid: 39de40f9-35ce-4128-aea4-18d9a203fafe
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_aperture
+    - media.type.image
+id: media.image.field_aperture
+field_name: field_aperture
+entity_type: media
+bundle: image
+label: Diafragma
+description: 'Filled from Lightroom on save — change it in Lightroom and re-publish.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: f/
+  suffix: ''
+field_type: decimal

@@ -1,0 +1,23 @@
+uuid: 6d95d3fb-240f-41b0-89fe-141818a9dc0f
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_focal_length
+    - media.type.image
+id: media.image.field_focal_length
+field_name: field_focal_length
+entity_type: media
+bundle: image
+label: Brandpuntsafstand
+description: 'Filled from Lightroom on save — change it in Lightroom and re-publish.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ' mm'
+field_type: integer

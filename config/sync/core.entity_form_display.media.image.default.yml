@@ -3,10 +3,17 @@ langcode: en
 status: true
 dependencies:
   config:
+    - field.field.media.image.field_aperture
+    - field.field.media.image.field_caption
     - field.field.media.image.field_collections
+    - field.field.media.image.field_exposure
+    - field.field.media.image.field_focal_length
     - field.field.media.image.field_gps
+    - field.field.media.image.field_iso
     - field.field.media.image.field_location
     - field.field.media.image.field_media_image
+    - field.field.media.image.field_sublocation
+    - field.field.media.image.field_title
     - image.style.thumbnail
     - media.type.image
   module:
@@ -24,6 +31,18 @@ content:
     region: content
     settings: {  }
     third_party_settings: {  }
+  field_aperture:
+    type: number
+    weight: 108
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_caption:
+    type: string_textarea
+    weight: 105
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   field_collections:
     type: entity_reference_autocomplete
     weight: 103
@@ -34,12 +53,30 @@ content:
       size: 60
       placeholder: ''
     third_party_settings: {  }
+  field_exposure:
+    type: string_textfield
+    weight: 107
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_focal_length:
+    type: number
+    weight: 110
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   field_gps:
     type: geofield_latlon
     weight: 102
     region: content
     settings:
       html5_geolocation: false
+    third_party_settings: {  }
+  field_iso:
+    type: number
+    weight: 109
+    region: content
+    settings: {  }
     third_party_settings: {  }
   field_location:
     type: entity_reference_autocomplete
@@ -58,6 +95,18 @@ content:
     settings:
       progress_indicator: throbber
       preview_image_style: thumbnail
+    third_party_settings: {  }
+  field_sublocation:
+    type: string_textfield
+    weight: 106
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_title:
+    type: string_textfield
+    weight: 104
+    region: content
+    settings: {  }
     third_party_settings: {  }
   langcode:
     type: language_select

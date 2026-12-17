@@ -1,0 +1,20 @@
+uuid: 20430140-033c-43c2-b832-8d3aa760f8dd
+langcode: nl
+status: true
+dependencies:
+  module:
+    - media
+id: media.field_aperture
+field_name: field_aperture
+entity_type: media
+type: decimal
+settings:
+  precision: 4
+  scale: 1
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

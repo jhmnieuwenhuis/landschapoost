@@ -1,0 +1,23 @@
+uuid: e09cbbb3-9cf3-477c-abcf-677854d989eb
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_iso
+    - media.type.image
+id: media.image.field_iso
+field_name: field_iso
+entity_type: media
+bundle: image
+label: ISO
+description: 'Filled from Lightroom on save — change it in Lightroom and re-publish.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer
