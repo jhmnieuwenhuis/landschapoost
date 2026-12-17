@@ -36,7 +36,7 @@ final class LandschapoostMediaCommands extends DrushCommands
     private const LIGHTROOM_NAME = '/\.jpe?g$/i';
 
     // Collections: the vocabulary and the field on Image that the import fills
-    // from the folder a photo is in (document 18, part 7b).
+    // from the folder a photo is in (document 8, part 7b).
     private const COLLECTION_VOCABULARY = 'collection';
     private const COLLECTION_FIELD = 'field_collections';
 
