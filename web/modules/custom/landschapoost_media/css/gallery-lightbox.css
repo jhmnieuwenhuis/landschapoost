@@ -7,3 +7,13 @@
   background: none;
   cursor: zoom-in; /* a magnifier cursor: "click to enlarge" */
 }
+/* Download protection (document 18, 9.4, Downloading, item 4): gallery photos and
+   the photo in the lightbox can't be selected or dragged, and iPhone's long-press
+   "Save image" menu doesn't appear. */
+.lo-gallery__item img,
+.pswp img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none; /* Safari, Chrome: no dragging the image */
+  -webkit-touch-callout: none; /* iPhone, iPad: no long-press menu */
+}
