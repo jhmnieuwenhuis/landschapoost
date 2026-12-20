@@ -1,0 +1,21 @@
+uuid: b5b26f20-31e3-4e3f-b1b1-e0d1097e42d8
+langcode: en
+status: true
+dependencies: {  }
+name: lightbox
+label: Lightbox
+effects:
+  54f5c053-82ab-41fd-b519-62d3b34b26d1:
+    uuid: 54f5c053-82ab-41fd-b519-62d3b34b26d1
+    id: image_scale
+    weight: 1
+    data:
+      width: 2048
+      height: 2048
+      upscale: false
+  a57d86f9-36ff-4fb2-8556-500e55d4ddc6:
+    uuid: a57d86f9-36ff-4fb2-8556-500e55d4ddc6
+    id: image_convert_avif
+    weight: 2
+    data:
+      extension: webp

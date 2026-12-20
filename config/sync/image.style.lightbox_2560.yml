@@ -1,0 +1,21 @@
+uuid: 9d6ecc12-1849-4769-9432-cbdc9f30fecb
+langcode: en
+status: true
+dependencies: {  }
+name: lightbox_2560
+label: ' Lightbox 2560'
+effects:
+  deedb6b7-8c34-426b-91f8-f938081bdcf6:
+    uuid: deedb6b7-8c34-426b-91f8-f938081bdcf6
+    id: image_scale
+    weight: 1
+    data:
+      width: 2560
+      height: 2560
+      upscale: false
+  93e00e21-5630-45e8-90b1-c322a19711db:
+    uuid: 93e00e21-5630-45e8-90b1-c322a19711db
+    id: image_convert_avif
+    weight: 2
+    data:
+      extension: webp
