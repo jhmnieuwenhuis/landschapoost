@@ -1,0 +1,42 @@
+{#
+/**
+ * @file
+ * One photo in a collection gallery: Image media, view mode "gallery".
+ * From landschapoost_media (document 18, 9.4, piece 3).
+ *
+ * Variables added by GalleryHooks::preprocessMedia():
+ * - lightbox:    src, width, height — the 2048 copy (style "lightbox")
+ * - lightbox_hd: src, width, height — the 2560 copy (style "lightbox_2560"), for the HD button
+ *
+ * Download protection (document 18, 9.4, Downloading, item 2): the copies are in
+ * data- attributes, never in an href, so there is no "Save link as".
+ */
+#}
+{# Loads PhotoSwipe's CSS and our start-up script on every page that shows a gallery photo. #}
+{{ attach_library('landschapoost_media/photoswipe') }}
+
+<div{{ attributes.addClass('lo-gallery__photo') }}>
+    {% if lightbox %}
+        {# A button: reachable with the keyboard (Tab, Enter), and no address to copy. #}
+        <button
+            type="button"
+            class="lo-gallery__item"
+            data-pswp-src="{{ lightbox.src }}"
+            data-pswp-width="{{ lightbox.width }}"
+            data-pswp-height="{{ lightbox.height }}"
+            {% if lightbox_hd %}
+            data-lo-hd-src="{{ lightbox_hd.src }}"
+            data-lo-hd-width="{{ lightbox_hd.width }}"
+            data-lo-hd-height="{{ lightbox_hd.height }}"
+            {% endif %}
+            aria-label="Foto vergroten"
+        >
+            {{ content.field_media_image }}
+        </button>
+    {% else %}
+        {# No lightbox copy (style missing, size unknown): just the photo. #}
+        {{ content.field_media_image }}
+    {% endif %}
+
+    {{ content.field_title }}
+</div>

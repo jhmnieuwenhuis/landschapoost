@@ -1,0 +1,9 @@
+/* Gallery photos (document 18, 9.4): the button around each photo should look
+   like the photo itself — no border, background or padding from the browser. */
+.lo-gallery__item {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in; /* a magnifier cursor: "click to enlarge" */
+}

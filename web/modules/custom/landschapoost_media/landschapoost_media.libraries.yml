@@ -12,6 +12,7 @@ photoswipe:
     # "component" = styling of one piece of the page; Drupal orders CSS by these groups.
     component:
       assets/photoswipe/photoswipe.css: {}
+      css/gallery-lightbox.css: {}
   js:
     # Our own starter script. It imports PhotoSwipe itself (see the file).
     js/gallery-lightbox.js:
