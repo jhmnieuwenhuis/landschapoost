@@ -1,0 +1,24 @@
+# #region photoswipe — the lightbox for the collection galleries (document 18, 9.4)
+# A "library" is Drupal's name for a bundle of CSS and JS that a page can ask for.
+# Nothing loads until something attaches it: the Gallery template in piece 3
+# does that with {{ attach_library('landschapoost_media/photoswipe') }}.
+photoswipe:
+  version: 5.4.4
+  license:
+    name: MIT
+    url: https://github.com/dimsemenov/PhotoSwipe/blob/master/LICENSE
+    gpl-compatible: true
+  css:
+    # "component" = styling of one piece of the page; Drupal orders CSS by these groups.
+    component:
+      assets/photoswipe/photoswipe.css: {}
+  js:
+    # Our own starter script. It imports PhotoSwipe itself (see the file).
+    js/gallery-lightbox.js:
+      # PhotoSwipe 5 ships as ES modules ("import … from …"): the browser only
+      # allows import inside a <script type="module">.
+      attributes: { type: module }
+      # Never merge this file into Drupal's aggregated JS: the merged copy lives at
+      # another address, and the relative import path would no longer point to PhotoSwipe.
+      preprocess: false
+# #endregion
