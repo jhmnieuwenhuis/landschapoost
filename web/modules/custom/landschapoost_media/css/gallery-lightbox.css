@@ -51,3 +51,16 @@
 .pswp:not(.pswp--ui-visible) .pswp__lo-caption {
   opacity: 0;
 }
+/* The ⓘ button (piece 5, part 3): the shooting data is hidden unless the
+   button switched it on (class lo-details-on on PhotoSwipe's root element). */
+.pswp:not(.lo-details-on) .lo-caption__details {
+  display: none;
+}
+
+/* Off = dimmed, on = full white, so the button shows its state. */
+.pswp__button--lo-info[aria-pressed="false"] {
+  opacity: 0.5;
+}
+.pswp__button--lo-info[aria-pressed="false"]:hover {
+  opacity: 0.8;
+}

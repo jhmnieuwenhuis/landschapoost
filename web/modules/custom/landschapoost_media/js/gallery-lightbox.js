@@ -6,7 +6,7 @@
  *   <button class="lo-gallery__item" data-pswp-src data-pswp-width data-pswp-height …>
  * PhotoSwipe only reads data-pswp-* by itself from a link (<a>), so a filter
  * below hands it the data from the button. 
- * Caption: piece 5, part 2; ⓘ and HD button: parts 3 and 4
+ * Caption: piece 5, part 2; ⓘ button: part 3; HD button: part 4.
  */
 
 // #region import — the small lightbox part; it loads the large core only on the first click
@@ -39,6 +39,30 @@ const OPTIONS = {
     : { top: 0, bottom: 0, left: 0, right: 0 }),
 };
 
+// #endregion
+
+// #region shooting data on or off (piece 5, part 3)
+// The ⓘ button shows or hides the line '1/80 s · f/9 · ISO 100 · 80 mm'.
+// Hidden by default (decided 21 December 2026); the browser remembers the
+// visitor's choice in localStorage, so the next photo and the next visit
+// start the same way.
+const DETAILS_KEY = 'landschapoost.showDetails';
+
+function detailsShown() {
+  try {
+    return localStorage.getItem(DETAILS_KEY) === '1';
+  } catch {
+    return false;      // storage blocked (some private windows): just hidden
+  }
+}
+
+function rememberDetails(shown) {
+  try {
+    localStorage.setItem(DETAILS_KEY, shown ? '1' : '0');
+  } catch {
+    // storage blocked: the choice works for this visit, it's just not remembered
+  }
+}
 // #endregion
 
 // #region one lightbox per gallery
@@ -98,7 +122,38 @@ galleries.forEach((gallery) => {
         });
       },
     });
-  });
+
+      // The ⓘ button in the top bar, left of the magnifier (zoom has order 10).
+    // PhotoSwipe gives it the class pswp__button--lo-info.
+    lightbox.pswp.ui.registerElement({
+      name: 'lo-info',
+      title: 'Opnamegegevens',                          // Dutch tooltip
+      ariaLabel: 'Opnamegegevens tonen of verbergen',
+      order: 9,
+      isButton: true,
+      // A circle with an i, drawn as one shape: the ring is the outer circle
+      // minus the inner one (evenodd), the i sits inside the hole. The icon
+      // colour comes from PhotoSwipe's class pswp__icn, like its own buttons.
+      html: '<svg aria-hidden="true" class="pswp__icn" viewBox="0 0 32 32" width="32" height="32">'
+        + '<path fill-rule="evenodd" d="M16 6a10 10 0 1 0 0 20a10 10 0 1 0 0-20z'
+        + 'm0 2a8 8 0 1 1 0 16a8 8 0 1 1 0-16z'
+        + 'M15 14h2v8h-2z'
+        + 'M16 10.2a1.3 1.3 0 1 0 0 2.6a1.3 1.3 0 1 0 0-2.6z"/></svg>',
+      // On opening: apply the remembered choice. The class on PhotoSwipe's
+      // root element switches the line on; the CSS hides it otherwise.
+      onInit: (el, pswp) => {
+        const shown = detailsShown();
+        pswp.element.classList.toggle('lo-details-on', shown);
+        el.setAttribute('aria-pressed', String(shown));   // screen readers: on/off
+      },
+      onClick: (event, el, pswp) => {
+        const shown = !pswp.element.classList.contains('lo-details-on');
+        pswp.element.classList.toggle('lo-details-on', shown);
+        el.setAttribute('aria-pressed', String(shown));
+        rememberDetails(shown);
+      },
+    });   // ← end of the ⓘ button's registerElement
+  });     // ← end of lightbox.on('uiRegister', …)  — this line was missing
   // #endregion
 
   lightbox.init();      // listens for clicks on the gallery's photos
