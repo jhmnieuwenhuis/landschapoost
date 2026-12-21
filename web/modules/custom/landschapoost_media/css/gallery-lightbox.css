@@ -17,3 +17,37 @@
   -webkit-user-drag: none; /* Safari, Chrome: no dragging the image */
   -webkit-touch-callout: none; /* iPhone, iPad: no long-press menu */
 }
+
+/* The caption in the lightbox (document 18, 9.4, piece 5): white text on a
+   dark fade along the bottom edge; bold title, shooting data smaller and grey. */
+.pswp__lo-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.75rem 1rem 1rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+  color: #fff;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  pointer-events: none; /* swipes and clicks go through to the photo */
+  transition: opacity 0.3s;
+}
+.pswp__lo-caption p {
+  margin: 0;
+}
+.pswp__lo-caption .lo-caption__title {
+  font-weight: 700;
+}
+.pswp__lo-caption .lo-caption__details {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: #bbb;
+}
+
+/* A tap on the photo hides PhotoSwipe's buttons (the class pswp--ui-visible
+   goes away); the caption fades out with them. */
+.pswp:not(.pswp--ui-visible) .pswp__lo-caption {
+  opacity: 0;
+}

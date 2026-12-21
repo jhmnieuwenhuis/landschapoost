@@ -5,7 +5,8 @@
  * The template (piece 3) wraps each photo in
  *   <button class="lo-gallery__item" data-pswp-src data-pswp-width data-pswp-height …>
  * PhotoSwipe only reads data-pswp-* by itself from a link (<a>), so a filter
- * below hands it the data from the button. Caption, ⓘ and HD button: piece 5.
+ * below hands it the data from the button. 
+ * Caption: piece 5, part 2; ⓘ and HD button: parts 3 and 4
  */
 
 // #region import — the small lightbox part; it loads the large core only on the first click
@@ -29,7 +30,15 @@ const OPTIONS = {
   arrowPrevTitle: 'Vorige',
   arrowNextTitle: 'Volgende',
   errorMsg: 'De foto kon niet worden geladen.',
+    // Fully dark behind the photo, so the gallery page doesn't show through the caption.
+  bgOpacity: 1,
+  // Room for the caption (piece 5): on screens 768 px and wider the photo
+  // stops above it; on phones the caption lies over the photo and a tap hides it.
+  paddingFn: (viewportSize) => (viewportSize.x >= 768
+    ? { top: 40, bottom: 140, left: 20, right: 20 }
+    : { top: 0, bottom: 0, left: 0, right: 0 }),
 };
+
 // #endregion
 
 // #region one lightbox per gallery
@@ -63,6 +72,34 @@ galleries.forEach((gallery) => {
     }
     return itemData;
   });
+
+  // #region caption (piece 5, part 2)
+  // 'uiRegister' fires each time the lightbox opens, just before its buttons
+  // are built: the moment to add our own element. PhotoSwipe gives it the
+  // class pswp__lo-caption (from the name).
+  lightbox.on('uiRegister', () => {
+    lightbox.pswp.ui.registerElement({
+      name: 'lo-caption',
+      order: 9,              // after PhotoSwipe's own elements
+      isButton: false,
+      appendTo: 'root',      // on the dark background, not inside the zoomable photo
+      onInit: (el, pswp) => {
+        // 'change' fires when the lightbox opens and after every swipe or arrow.
+        pswp.on('change', () => {
+          // data.element = the button this slide came from (PhotoSwipe keeps it);
+          // its wrapper holds the hidden caption block of part 1.
+          const button = pswp.currSlide?.data.element;
+          const caption = button?.closest('.lo-gallery__photo')?.querySelector('.lo-caption');
+
+          // Copy the block's <p> lines, not its HTML text: no innerHTML, so
+          // nothing in it can ever run as code.
+          el.replaceChildren(...(caption ? caption.cloneNode(true).childNodes : []));
+          el.hidden = !caption;
+        });
+      },
+    });
+  });
+  // #endregion
 
   lightbox.init();      // listens for clicks on the gallery's photos
 });
