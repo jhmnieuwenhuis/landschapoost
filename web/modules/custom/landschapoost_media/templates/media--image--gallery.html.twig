@@ -38,5 +38,17 @@
         {{ content.field_media_image }}
     {% endif %}
 
+    {# Piece 5: the caption for the lightbox. Hidden here, because the grid already
+     shows Titel; the start-up script copies this block into PhotoSwipe (part 2). #}
+    {% if lightbox and caption %}
+        <div class="lo-caption" hidden>
+            {% if caption.title %}<p class="lo-caption__title">{{ caption.title }}</p>{% endif %}
+            {% if caption.subtitle %}<p class="lo-caption__subtitle">{{ caption.subtitle|nl2br }}</p>{% endif %}
+            {% if caption.place %}<p class="lo-caption__place">{{ caption.place }}</p>{% endif %}
+            <p class="lo-caption__shot">{{ caption.shot }}</p>
+            {% if caption.details %}<p class="lo-caption__details">{{ caption.details }}</p>{% endif %}
+        </div>
+    {% endif %}
+
     {{ content.field_title }}
 </div>
