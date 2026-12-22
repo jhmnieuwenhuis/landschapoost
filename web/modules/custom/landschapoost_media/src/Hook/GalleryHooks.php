@@ -19,9 +19,10 @@ final class GalleryHooks
 {
     // #region constants and constructor
     // The lightbox copies (document 18, 9.4, *Decided after the comparison*).
-    // STYLE is PhotoSwipe's plain src: what a browser without srcset gets,
-    // and the size PhotoSwipe lays the photo out with.
-    private const STYLE = 'lightbox';            // 2048 AVIF
+    // STYLE is PhotoSwipe's plain src (what a browser without srcset gets) and
+    // its layout size: zooming in shows the photo at this copy's width. The
+    // largest copy, so on any screen zooming in reaches the 2560 copy (step 5).
+    private const STYLE = 'lightbox_2560';       // 2560 AVIF
     // The srcset: the browser picks the smallest copy that is sharp enough for
     // the space the photo gets, also when zooming (decided 22 December 2026,
     // instead of the HD button).
