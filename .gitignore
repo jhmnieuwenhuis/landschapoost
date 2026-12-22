@@ -8,3 +8,4 @@
 .DS_Store
 /private/
 /.vscode/
+/.ddev/config.local.yaml.off
