@@ -1,0 +1,21 @@
+uuid: 3e2d9d44-da27-47a6-a9f0-d81ebdda435f
+langcode: en
+status: true
+dependencies: {  }
+name: lightbox_1280
+label: 'Lightbox 1280'
+effects:
+  b6702f97-acf4-4a98-9c9c-92074d883b4b:
+    uuid: b6702f97-acf4-4a98-9c9c-92074d883b4b
+    id: image_scale
+    weight: 1
+    data:
+      width: 1280
+      height: 1280
+      upscale: false
+  10d7b61d-c825-4a4d-9619-9dba047ee359:
+    uuid: 10d7b61d-c825-4a4d-9619-9dba047ee359
+    id: image_convert_avif
+    weight: 2
+    data:
+      extension: webp

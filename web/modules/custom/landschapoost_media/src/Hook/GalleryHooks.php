@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\landschapoost_media\Hook;
 
+use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\file\FileInterface;
 use Drupal\image\ImageStyleInterface;
 use Drupal\media\MediaInterface;
-use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\taxonomy\TermInterface;
 
 /**
@@ -18,17 +18,24 @@ use Drupal\taxonomy\TermInterface;
 final class GalleryHooks
 {
     // #region constants and constructor
-    // The two image styles the lightbox uses (document 18, 9.4, *Decided after the comparison*).
-    private const STYLE = 'lightbox';          // 2048 AVIF — what everyone gets
-    private const STYLE_HD = 'lightbox_2560';  // 2560 AVIF — the HD button, desktop only
+    // The lightbox copies (document 18, 9.4, *Decided after the comparison*).
+    // STYLE is PhotoSwipe's plain src: what a browser without srcset gets,
+    // and the size PhotoSwipe lays the photo out with.
+    private const STYLE = 'lightbox';            // 2048 AVIF
+    // The srcset: the browser picks the smallest copy that is sharp enough for
+    // the space the photo gets, also when zooming (decided 22 December 2026,
+    // instead of the HD button).
+    private const SRCSET_STYLES = [
+        'lightbox_1280',                         // 1280 AVIF — phones, small windows
+        'lightbox',                              // 2048 AVIF — laptops, tablets
+        'lightbox_2560',                         // 2560 AVIF — big and retina screens, zooming
+    ];
 
-    // entityTypeManager: to load the image styles (config entities, like media types).
-    // entityTypeManager: to load the image styles and the province above a town.
-    // dateFormatter: the shot time in the caption (piece 5).
+    // entityTypeManager: to load the image styles and the province term.
+    // dateFormatter: the shot time in the caption.
     public function __construct(
         private readonly EntityTypeManagerInterface $entityTypeManager,
         private readonly DateFormatterInterface $dateFormatter,
-
     ) {}
     // #endregion
 
@@ -49,14 +56,15 @@ final class GalleryHooks
     }
     // #endregion
 
-    // #region preprocessMedia() — the lightbox addresses and sizes for the template
+    // #region preprocessMedia() — the lightbox data for the template
     /**
      * Implements hook_preprocess_media().
      */
     // Runs before every media template is rendered; only acts on Image in the
-    // Gallery view mode. Adds two variables the template can print:
-    //   lightbox    = ['src' => …, 'width' => …, 'height' => …]   (2048 copy)
-    //   lightbox_hd = the same for the 2560 copy
+    // Gallery view mode. Adds three variables the template can print:
+    //   lightbox        = ['src' => …, 'width' => …, 'height' => …]   (2048 copy)
+    //   lightbox_srcset = '…1280w, …2048w, …2560w', or NULL
+    //   caption         = the lines under the photo (piece 5, part 1)
     #[Hook('preprocess_media')]
     public function preprocessMedia(array &$variables): void
     {
@@ -83,7 +91,8 @@ final class GalleryHooks
         $height = (int) $item->height;
 
         $variables['lightbox'] = $this->copy(self::STYLE, $uri, $width, $height);
-        $variables['lightbox_hd'] = $this->copy(self::STYLE_HD, $uri, $width, $height);
+        // Piece 5, part 4: all copies, the browser picks (decided 22 December 2026).
+        $variables['lightbox_srcset'] = $this->srcset($uri, $width, $height);
 
         // Piece 5: the caption the lightbox will show (document 18, 9.4).
         $variables['caption'] = $this->caption($media);
@@ -119,7 +128,39 @@ final class GalleryHooks
     }
     // #endregion
 
-        // #region caption() — the lines under the photo in the lightbox
+    // #region srcset() — all lightbox copies in one srcset string
+    /**
+     * The srcset for PhotoSwipe: '<url> 1280w, <url> 2048w, <url> 2560w'.
+     *
+     * NULL when fewer than two different sizes exist: then the plain src is enough.
+     */
+    // The number before the w is the copy's real width, worked out by copy()
+    // with transformDimensions(): a portrait photo's 1280 copy is 853 wide, so
+    // it says 853w. Keyed by width, because a small original gives the same
+    // width for several styles (upscaling is off): a 1600 px original makes a
+    // 1280 copy and two 1600 copies, and a srcset may list each width only once.
+    private function srcset(string $uri, int $width, int $height): ?string
+    {
+        $candidates = [];
+        foreach (self::SRCSET_STYLES as $styleId) {
+            $copy = $this->copy($styleId, $uri, $width, $height);
+            if ($copy === NULL) {
+                continue;                        // style missing: leave it out
+            }
+            // The first style with this width wins: the smaller style (1280
+            // before 2048), so the same pixels are never made twice.
+            $candidates[$copy['width']] ??= $copy['src'] . ' ' . $copy['width'] . 'w';
+        }
+
+        if (count($candidates) < 2) {
+            return NULL;
+        }
+        ksort($candidates);                      // smallest first — easier to read
+        return implode(', ', $candidates);
+    }
+    // #endregion
+
+    // #region caption() — the lines under the photo in the lightbox
     /**
      * The caption parts of one photo as plain strings; NULL for an empty part.
      *
