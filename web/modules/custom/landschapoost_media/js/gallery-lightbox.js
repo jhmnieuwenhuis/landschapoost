@@ -1,12 +1,11 @@
 /**
  * @file
- * Opens the collection-gallery photos in PhotoSwipe (document 18, 9.4, piece 4).
+ * Opens the collection-gallery photos in PhotoSwipe (document 18, 9.4, pieces 4 and 5).
  *
  * The template (piece 3) wraps each photo in
- *   <button class="lo-gallery__item" data-pswp-src data-pswp-width data-pswp-height …>
+ *   <button class="lo-gallery__item" data-pswp-src data-pswp-width data-pswp-height data-pswp-srcset …>
  * PhotoSwipe only reads data-pswp-* by itself from a link (<a>), so a filter
- * below hands it the data from the button. 
- * Caption: piece 5, part 2; ⓘ button: part 3; HD button: part 4.
+ * below hands it the data from the button. Caption, ⓘ button and srcset: piece 5.
  */
 
 // #region import — the small lightbox part; it loads the large core only on the first click
@@ -30,7 +29,7 @@ const OPTIONS = {
   arrowPrevTitle: 'Vorige',
   arrowNextTitle: 'Volgende',
   errorMsg: 'De foto kon niet worden geladen.',
-    // Fully dark behind the photo, so the gallery page doesn't show through the caption.
+  // Fully dark behind the photo, so the gallery page doesn't show through the caption.
   bgOpacity: 1,
   // Room for the caption (piece 5): on screens 768 px and wider the photo
   // stops above it; on phones the caption lies over the photo and a tap hides it.
@@ -38,7 +37,6 @@ const OPTIONS = {
     ? { top: 40, bottom: 140, left: 20, right: 20 }
     : { top: 0, bottom: 0, left: 0, right: 0 }),
 };
-
 // #endregion
 
 // #region shooting data on or off (piece 5, part 3)
@@ -83,9 +81,16 @@ galleries.forEach((gallery) => {
   // A "filter" gets PhotoSwipe's own result and returns a corrected one.
   lightbox.addFilter('domItemData', (itemData, element) => {
     const data = element.dataset;            // data-pswp-src → data.pswpSrc
-    itemData.src = data.pswpSrc;             // the 2048 copy
+    itemData.src = data.pswpSrc;             // the 2048 copy — also the fallback without srcset
     itemData.width = Number(data.pswpWidth);
     itemData.height = Number(data.pswpHeight);
+
+    // Piece 5, part 4: all copies (1280, 2048, 2560). The browser picks the
+    // smallest one that is sharp enough; PhotoSwipe tells it how wide the
+    // photo is shown (sizes), also while zooming, so zooming in fetches 2560.
+    if (data.pswpSrcset) {
+      itemData.srcset = data.pswpSrcset;
+    }
 
     // The thumbnail: shown at once while the big copy loads, and where the
     // zoom animation starts from.
@@ -97,10 +102,10 @@ galleries.forEach((gallery) => {
     return itemData;
   });
 
-  // #region caption (piece 5, part 2)
+  // #region caption and ⓘ button (piece 5, parts 2 and 3)
   // 'uiRegister' fires each time the lightbox opens, just before its buttons
-  // are built: the moment to add our own element. PhotoSwipe gives it the
-  // class pswp__lo-caption (from the name).
+  // are built: the moment to add our own elements. PhotoSwipe gives each one
+  // a class from its name (pswp__lo-caption, pswp__button--lo-info).
   lightbox.on('uiRegister', () => {
     lightbox.pswp.ui.registerElement({
       name: 'lo-caption',
@@ -123,8 +128,7 @@ galleries.forEach((gallery) => {
       },
     });
 
-      // The ⓘ button in the top bar, left of the magnifier (zoom has order 10).
-    // PhotoSwipe gives it the class pswp__button--lo-info.
+    // The ⓘ button in the top bar, left of the magnifier (zoom has order 10).
     lightbox.pswp.ui.registerElement({
       name: 'lo-info',
       title: 'Opnamegegevens',                          // Dutch tooltip
@@ -153,7 +157,7 @@ galleries.forEach((gallery) => {
         rememberDetails(shown);
       },
     });   // ← end of the ⓘ button's registerElement
-  });     // ← end of lightbox.on('uiRegister', …)  — this line was missing
+  });     // ← end of lightbox.on('uiRegister', …)
   // #endregion
 
   lightbox.init();      // listens for clicks on the gallery's photos

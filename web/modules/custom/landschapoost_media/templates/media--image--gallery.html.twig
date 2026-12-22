@@ -2,11 +2,15 @@
 /**
  * @file
  * One photo in a collection gallery: Image media, view mode "gallery".
- * From landschapoost_media (document 18, 9.4, piece 3).
+ * From landschapoost_media (document 18, 9.4, pieces 3 and 5).
  *
  * Variables added by GalleryHooks::preprocessMedia():
- * - lightbox:    src, width, height — the 2048 copy (style "lightbox")
- * - lightbox_hd: src, width, height — the 2560 copy (style "lightbox_2560"), for the HD button
+ * - lightbox:        src, width, height — the 2048 copy (style "lightbox"),
+ *                    PhotoSwipe's plain src and layout size
+ * - lightbox_srcset: the 1280, 2048 and 2560 copies with their widths, or empty;
+ *                    the browser picks one (piece 5, part 4, decided 22 December 2026)
+ * - caption:         title, subtitle, place, shot, details — the lines under the
+ *                    photo in the lightbox (piece 5, part 1)
  *
  * Download protection (document 18, 9.4, Downloading, item 2): the copies are in
  * data- attributes, never in an href, so there is no "Save link as".
@@ -24,10 +28,8 @@
             data-pswp-src="{{ lightbox.src }}"
             data-pswp-width="{{ lightbox.width }}"
             data-pswp-height="{{ lightbox.height }}"
-            {% if lightbox_hd %}
-            data-lo-hd-src="{{ lightbox_hd.src }}"
-            data-lo-hd-width="{{ lightbox_hd.width }}"
-            data-lo-hd-height="{{ lightbox_hd.height }}"
+            {% if lightbox_srcset %}
+            data-pswp-srcset="{{ lightbox_srcset }}"
             {% endif %}
             aria-label="Foto vergroten"
         >
