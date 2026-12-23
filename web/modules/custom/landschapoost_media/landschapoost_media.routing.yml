@@ -1,0 +1,19 @@
+# #region subject pages (document 18, 9.5)
+# /onderwerpen — every subject set under Onderwerpen.
+landschapoost_media.subjects:
+  path: "/onderwerpen"
+  defaults:
+    _controller: '\Drupal\landschapoost_media\Controller\SubjectController::overview'
+    _title: "Onderwerpen"
+  requirements:
+    _permission: "access content" # same as the gallery View: visitors may see it
+
+# /onderwerpen/dieren — one set: its Alle gallery and its other collections.
+landschapoost_media.subject:
+  path: "/onderwerpen/{slug}"
+  defaults:
+    _controller: '\Drupal\landschapoost_media\Controller\SubjectController::set'
+    _title_callback: '\Drupal\landschapoost_media\Controller\SubjectController::setTitle'
+  requirements:
+    _permission: "access content"
+# #endregion

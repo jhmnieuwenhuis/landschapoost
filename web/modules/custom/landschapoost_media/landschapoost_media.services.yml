@@ -3,4 +3,10 @@ services:
   landschapoost_media.photo_metadata_reader:
     class: Drupal\landschapoost_media\PhotoMetadataReader
   # Alias by class name, so a constructor can ask for it by type (autowiring).
-  Drupal\landschapoost_media\PhotoMetadataReader: '@landschapoost_media.photo_metadata_reader'
+  Drupal\landschapoost_media\PhotoMetadataReader: "@landschapoost_media.photo_metadata_reader"
+  # The subject sets under Onderwerpen, found by name (document 18, 9.5).
+  landschapoost_media.subject_tree:
+    class: Drupal\landschapoost_media\SubjectTree
+    arguments: ["@entity_type.manager", "@transliteration"]
+  # Alias by class name, so the controller (piece 2) can ask for it by type.
+  Drupal\landschapoost_media\SubjectTree: "@landschapoost_media.subject_tree"
