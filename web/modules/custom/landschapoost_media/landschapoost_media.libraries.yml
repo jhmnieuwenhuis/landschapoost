@@ -13,6 +13,7 @@ photoswipe:
     component:
       assets/photoswipe/photoswipe.css: {}
       css/gallery-lightbox.css: {}
+      css/gallery-justified.css: {} # justified gallery rows (18 · 9.2b)
   js:
     # Our own starter script. It imports PhotoSwipe itself (see the file).
     js/gallery-lightbox.js:

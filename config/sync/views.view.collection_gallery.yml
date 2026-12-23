@@ -122,7 +122,23 @@ display:
             value: "Geen foto's in deze collectie."
             format: formatted_text
           tokenize: false
-      sorts: {  }
+      sorts:
+        created:
+          id: created
+          table: media_field_data
+          field: created
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: media
+          entity_field: created
+          plugin_id: date
+          order: ASC
+          expose:
+            label: ''
+            field_identifier: ''
+          exposed: false
+          granularity: second
       arguments:
         field_collections_target_id:
           id: field_collections_target_id
@@ -185,7 +201,11 @@ display:
           value:
             image: image
       style:
-        type: grid
+        type: default
+        options:
+          row_class: ''
+          default_row_class: true
+          uses_fields: false
       row:
         type: 'entity:media'
         options:
@@ -200,6 +220,7 @@ display:
           replica: false
           query_tags: {  }
       relationships: {  }
+      css_class: lo-justified
       header: {  }
       footer: {  }
       display_extenders: {  }

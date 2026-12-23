@@ -1,0 +1,56 @@
+/* Justified gallery rows (document 18, 9.2b, 23 December 2026).
+   Every photo in a row has the same height: a portrait photo is narrower,
+   a landscape one wider, and each row fills the width exactly — like the
+   old WordPress gallery. Pure CSS, works at any window width.
+
+   How: the photos are flex items that wrap into rows. Each photo asks for
+   room in proportion to its shape (--ratio = width ÷ height, set by the
+   template): basis = ratio × row height, and it grows by the same ratio.
+   Room in proportion to the shape = the same height for all in a row. */
+
+/* The View's CSS class (Advanced → CSS class: lo-justified). */
+.lo-justified {
+  --row-height: 220px; /* the target height of a row; rows end up close to it */
+}
+
+.lo-justified .view-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Views wraps each photo in a <div class="views-row">; "contents" lets the
+   photo itself be the flex item. */
+.lo-justified .views-row {
+  display: contents;
+}
+
+.lo-justified .lo-gallery__photo {
+  flex-grow: var(
+    --ratio,
+    1.5
+  ); /* 1.5 = a 3:2 photo when the shape is unknown */
+  flex-basis: calc(var(--ratio, 1.5) * var(--row-height));
+  min-width: 0; /* may shrink below its basis on a narrow screen */
+}
+
+.lo-justified .lo-gallery__item,
+.lo-justified .lo-gallery__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The last row: an invisible filler takes the spare room, so the last few
+   photos keep about the row height instead of being blown up. */
+.lo-justified .view-content::after {
+  content: "";
+  flex-grow: 999;
+}
+
+/* Phones: lower rows, so two photos fit next to each other more often. */
+@media (max-width: 600px) {
+  .lo-justified {
+    --row-height: 140px;
+  }
+}

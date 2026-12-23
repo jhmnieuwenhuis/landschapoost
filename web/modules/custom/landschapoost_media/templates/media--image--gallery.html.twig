@@ -5,8 +5,9 @@
  * From landschapoost_media (document 18, 9.4, pieces 3 and 5).
  *
  * Variables added by GalleryHooks::preprocessMedia():
- * - lightbox:        src, width, height — the 2048 copy (style "lightbox"),
- *                    PhotoSwipe's plain src and layout size
+ * - lightbox:        src, width, height — the 2560 copy (style "lightbox_2560"),
+ *                    PhotoSwipe's plain src and layout size; its width/height
+ *                    also give the photo's shape for the justified rows (9.2b)
  * - lightbox_srcset: the 1280, 2048 and 2560 copies with their widths, or empty;
  *                    the browser picks one (piece 5, part 4, decided 22 December 2026)
  * - caption:         title, subtitle, place, shot, details — the lines under the
@@ -18,6 +19,13 @@
 #}
 {# Loads PhotoSwipe's CSS and our start-up script on every page that shows a gallery photo. #}
 {{ attach_library('landschapoost_media/photoswipe') }}
+
+{# 9.2b, justified rows: the photo's shape as a number (width ÷ height) —
+   1.5 for landscape 3:2, 0.6667 for portrait. The CSS gives each photo room in
+   proportion to it, so every photo in a row gets the same height. #}
+{% if lightbox and lightbox.height > 0 %}
+    {% set attributes = attributes.setAttribute('style', '--ratio: ' ~ (lightbox.width / lightbox.height)|round(4)) %}
+{% endif %}
 
 <div{{ attributes.addClass('lo-gallery__photo') }}>
     {% if lightbox %}
