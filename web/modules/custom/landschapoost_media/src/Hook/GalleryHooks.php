@@ -53,6 +53,11 @@ final class GalleryHooks
     {
         return [
             'media__image__gallery' => ['base hook' => 'media'],
+            // Photo tiles for the subject pages (document 18, 9.5):
+            // templates/landschapoost-tiles.html.twig.
+            'landschapoost_tiles' => [
+                'variables' => ['tiles' => [], 'heading' => NULL],
+            ],
         ];
     }
     // #endregion

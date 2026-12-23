@@ -23,3 +23,11 @@ photoswipe:
       # another address, and the relative import path would no longer point to PhotoSwipe.
       preprocess: false
 # #endregion
+
+# #region subject_tiles — the photo tiles on /onderwerpen (document 18, 9.5)
+# Attached by templates/landschapoost-tiles.html.twig.
+subject_tiles:
+  css:
+    component:
+      css/subject-tiles.css: {}
+# #endregion

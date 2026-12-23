@@ -1,0 +1,36 @@
+/* Photo tiles on /onderwerpen and /onderwerpen/<set> (document 18, 9.5).
+   As many columns as fit, each at least 220 px wide; the photo is shown
+   whole (no cropping, so the watermark stays) — tiles of a row may differ
+   in height until the own theme decides otherwise (roadmap, 1.3). */
+.lo-tiles__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
+  align-items: start; /* each tile as tall as its own photo */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lo-tiles__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lo-tiles__link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lo-tiles__label {
+  display: block;
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+
+.lo-tiles__link:hover .lo-tiles__label,
+.lo-tiles__link:focus .lo-tiles__label {
+  text-decoration: underline;
+}
