@@ -15,7 +15,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The subject pages: /onderwerpen and /onderwerpen/{slug} (document 18, 9.5).
  *
  * /onderwerpen          one tile per set (Dieren, Gebouwen, …)
- * /onderwerpen/dieren   the set's collections as tiles, then its Alle gallery
+ * /onderwerpen/dieren   one tile per collection, Alle first ("Alle foto's")
  *
  * A tile shows the collection's newest landscape photo (decided 23 December
  * 2026) with its name. Terms are found by name, never by ID (SubjectTree).
@@ -51,13 +51,18 @@ final class SubjectController extends ControllerBase
     }
     // #endregion
 
-    // #region set() — /onderwerpen/dieren: the set's collections, then its Alle gallery
+    // #region set() — /onderwerpen/dieren: tiles for Alle and the set's collections
+    // Alle is one of the tiles, the first (decided 23 December 2026: no
+    // embedded gallery). Every tile links to its gallery page /collectie/<ID>.
     public function set(string $slug): array
     {
         $set = $this->findSet($slug);
-        $alle = $this->tree->alle($set);
 
         $tiles = [];
+        $alle = $this->tree->alle($set);
+        if ($alle && ($tile = $this->tile($alle, (string) $this->t('Alle foto\'s'), $this->galleryUrl($alle)))) {
+            $tiles[] = $tile;
+        }
         foreach ($this->tree->collections($set) as $collection) {
             $tile = $this->tile($collection, $collection->getName(), $this->galleryUrl($collection));
             if ($tile) {
@@ -66,31 +71,8 @@ final class SubjectController extends ControllerBase
         }
 
         return [
-            // The set's other collections first, as tiles: they stay at the top
-            // however many photos Alle has (decided 23 December 2026).
-            'collections' => [
-                '#theme' => 'landschapoost_tiles',
-                '#tiles' => $tiles,
-                '#heading' => $tiles ? $this->t('Collecties') : NULL,   // Dutch: visitors see it
-            ],
-            // Then the Alle collection as the set's main gallery: the same View
-            // as /collectie/<ID> (18 · 9.2), embedded with the Alle term as its
-            // contextual filter — so the justified rows, the pager and the
-            // lightbox come along by themselves.
-            'alle' => $alle ? [
-                'heading' => [
-                    '#type' => 'html_tag',
-                    '#tag' => 'h2',
-                    '#value' => $this->t('Alle foto\'s'),               // Dutch: visitors see it
-                    '#attributes' => ['class' => ['lo-tiles__heading']],
-                ],
-                'gallery' => [
-                    '#type' => 'view',
-                    '#name' => 'collection_gallery',
-                    '#display_id' => 'page_1',
-                    '#arguments' => [$alle->id()],
-                ],
-            ] : [],
+            '#theme' => 'landschapoost_tiles',
+            '#tiles' => $tiles,
             '#cache' => $this->cacheTags(),
         ];
     }
