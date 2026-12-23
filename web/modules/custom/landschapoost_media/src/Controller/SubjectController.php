@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\landschapoost_media\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
-use Drupal\Core\Link;
 use Drupal\Core\Url;
 use Drupal\file\FileInterface;
 use Drupal\landschapoost_media\SubjectTree;
@@ -15,8 +14,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The subject pages: /onderwerpen and /onderwerpen/{slug} (document 18, 9.5).
  *
- * Piece 3: photo tiles — the newest photo of each set or collection with its
- * name. Piece 4 replaces the "Alle foto's" link with the Alle gallery itself.
+ * /onderwerpen          one tile per set (Dieren, Gebouwen, …)
+ * /onderwerpen/dieren   the set's collections as tiles, then its Alle gallery
+ *
+ * A tile shows the collection's newest landscape photo (decided 23 December
+ * 2026) with its name. Terms are found by name, never by ID (SubjectTree).
  */
 final class SubjectController extends ControllerBase
 {
@@ -33,7 +35,7 @@ final class SubjectController extends ControllerBase
     {
         $tiles = [];
         foreach ($this->tree->sets() as $set) {
-            // The set's cover is the newest photo of its Alle; no photos → no tile.
+            // A set's tile uses its Alle collection: its cover, and no photos → no tile.
             $alle = $this->tree->alle($set);
             $url = Url::fromRoute('landschapoost_media.subject', ['slug' => $this->tree->slug($set)]);
             if ($alle && ($tile = $this->tile($alle, $set->getName(), $url))) {
@@ -49,7 +51,7 @@ final class SubjectController extends ControllerBase
     }
     // #endregion
 
-    // #region set() — /onderwerpen/dieren: the set's Alle, then its collections
+    // #region set() — /onderwerpen/dieren: the set's collections, then its Alle gallery
     public function set(string $slug): array
     {
         $set = $this->findSet($slug);
@@ -64,15 +66,31 @@ final class SubjectController extends ControllerBase
         }
 
         return [
-            // Piece 4 puts the Alle gallery here; for now a link to its page.
-            'alle' => $alle
-                ? Link::fromTextAndUrl($this->t('Alle foto\'s'), $this->galleryUrl($alle))->toRenderable()
-                : [],
+            // The set's other collections first, as tiles: they stay at the top
+            // however many photos Alle has (decided 23 December 2026).
             'collections' => [
                 '#theme' => 'landschapoost_tiles',
                 '#tiles' => $tiles,
                 '#heading' => $tiles ? $this->t('Collecties') : NULL,   // Dutch: visitors see it
             ],
+            // Then the Alle collection as the set's main gallery: the same View
+            // as /collectie/<ID> (18 · 9.2), embedded with the Alle term as its
+            // contextual filter — so the justified rows, the pager and the
+            // lightbox come along by themselves.
+            'alle' => $alle ? [
+                'heading' => [
+                    '#type' => 'html_tag',
+                    '#tag' => 'h2',
+                    '#value' => $this->t('Alle foto\'s'),               // Dutch: visitors see it
+                    '#attributes' => ['class' => ['lo-tiles__heading']],
+                ],
+                'gallery' => [
+                    '#type' => 'view',
+                    '#name' => 'collection_gallery',
+                    '#display_id' => 'page_1',
+                    '#arguments' => [$alle->id()],
+                ],
+            ] : [],
             '#cache' => $this->cacheTags(),
         ];
     }
