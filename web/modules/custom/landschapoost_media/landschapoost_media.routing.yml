@@ -1,5 +1,5 @@
 # #region photo pages (document 18, 9.5)
-# /fotos — one tile per subject set under Onderwerpen (title "Foto's",
+# /fotos — "Alle foto's", then one tile per subject set under Onderwerpen (title "Foto's",
 # decided 23 December 2026; the Lightroom/Collecties term stays "Onderwerpen").
 landschapoost_media.subjects:
   path: "/fotos"
@@ -8,6 +8,16 @@ landschapoost_media.subjects:
     _title: "Foto's"
   requirements:
     _permission: "access content" # same as the gallery View: visitors may see it
+
+# /fotos/alle — every photo of every set in one gallery (decided 23 December 2026).
+# A fixed path, so Drupal prefers it over /fotos/{slug} below.
+landschapoost_media.all:
+  path: "/fotos/alle"
+  defaults:
+    _controller: '\Drupal\landschapoost_media\Controller\SubjectController::all'
+    _title: "Alle foto's"
+  requirements:
+    _permission: "access content"
 
 # /fotos/gebouwen — one set: a tile per collection, Alle first.
 landschapoost_media.subject:

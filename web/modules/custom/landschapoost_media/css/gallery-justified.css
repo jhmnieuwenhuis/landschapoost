@@ -17,6 +17,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  /* The gallery's own width can be measured in cqw (1cqw = 1 % of it),
+     for the row heights on phones and tablets below. */
+  container-type: inline-size;
 }
 
 /* Views wraps each photo in a <div class="views-row">; "contents" lets the
@@ -42,15 +45,27 @@
 }
 
 /* The last row: an invisible filler takes the spare room, so the last few
-   photos keep about the row height instead of being blown up. */
+   photos keep the target row height instead of being blown up. */
 .lo-justified .view-content::after {
   content: "";
   flex-grow: 999;
 }
 
-/* Phones: lower rows, so two photos fit next to each other more often. */
+/* Phones and tablets: the target height follows the gallery's width
+   (changed 23 December 2026). With a fixed 220 or 140 px only one or two
+   photos fit in a row, so every full row was stretched far above the
+   target — and the last photo, which keeps the target, looked smaller.
+   Now the target is about what a full row gets anyway:
+   - phone:  one landscape photo (3:2) fills the width, or two portrait ones;
+   - tablet: two landscape photos fill the width, or three to four portrait. */
 @media (max-width: 600px) {
   .lo-justified {
-    --row-height: 140px;
+    --row-height: calc(100cqw / 1.55);
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1100px) {
+  .lo-justified {
+    --row-height: calc(100cqw / 3.15);
   }
 }

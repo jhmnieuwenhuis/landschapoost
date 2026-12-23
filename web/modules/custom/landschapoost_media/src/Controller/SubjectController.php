@@ -7,6 +7,7 @@ namespace Drupal\landschapoost_media\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
 use Drupal\file\FileInterface;
+use Drupal\media\MediaInterface;
 use Drupal\landschapoost_media\SubjectTree;
 use Drupal\taxonomy\TermInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -14,7 +15,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The photo pages (document 18, 9.5):
  *
- *   /fotos                       one tile per set (Dieren, Gebouwen, …)
+ *   /fotos                       "Alle foto's" first, then one tile per set (Dieren, Gebouwen, …)
+ *   /fotos/alle                  every photo of every set together, one gallery
  *   /fotos/gebouwen              one tile per collection, Alle first ("Alle foto's")
  *   /fotos/gebouwen/boerderijen  the collection's gallery (the View of 18 · 9.2)
  *
@@ -31,10 +33,28 @@ final class SubjectController extends ControllerBase
     ) {}
     // #endregion
 
-    // #region overview() — /fotos: one tile per set
+    // #region overview() — /fotos: "Alle foto's", then one tile per set
     public function overview(): array
     {
         $tiles = [];
+
+        // First tile: every photo of every set (decided 23 December 2026).
+        // Its cover is the newest of the sets' own covers.
+        $alles = $this->allAlle();
+        $covers = array_filter(array_map(
+            fn(TermInterface $alle): ?MediaInterface => $this->tree->coverPhoto($alle),
+            $alles,
+        ));
+        usort($covers, static fn(MediaInterface $a, MediaInterface $b): int =>
+        $b->getCreatedTime() <=> $a->getCreatedTime());   // newest first
+        if ($alles) {
+            $tiles[] = $this->tileFor(
+                reset($covers) ?: NULL,
+                (string) $this->t('Alle foto\'s'),
+                Url::fromRoute('landschapoost_media.all')
+            );
+        }
+
         foreach ($this->tree->sets() as $set) {
             // A set's tile uses its Alle collection: its cover, and no photos → no tile.
             $alle = $this->tree->alle($set);
@@ -114,6 +134,27 @@ final class SubjectController extends ControllerBase
     }
     // #endregion
 
+    // #region all() — /fotos/alle: every photo of every set, one gallery
+    // The gallery View with all the sets' Alle terms at once ("56+67+59…"):
+    // the View's contextual filter allows several values, and "Distinct"
+    // shows a photo only once even when it's in two sets (document 25).
+    public function all(): array
+    {
+        $ids = array_map(static fn(TermInterface $alle): string => (string) $alle->id(), $this->allAlle());
+        if (!$ids) {
+            throw new NotFoundHttpException();
+        }
+
+        return [
+            '#type' => 'view',
+            '#name' => 'collection_gallery',
+            '#display_id' => 'page_1',
+            '#arguments' => [implode('+', $ids)],
+            '#cache' => $this->cacheTags(),
+        ];
+    }
+    // #endregion
+
     // #region tile() — one tile: the collection's cover photo, a name, a link
     /**
      * NULL when the collection has no photos at all: the caller leaves it out.
@@ -127,7 +168,16 @@ final class SubjectController extends ControllerBase
             return NULL;
         }
 
-        $item = $this->tree->coverPhoto($collection)?->get('field_media_image')->first();
+        return $this->tileFor($this->tree->coverPhoto($collection), $label, $url);
+    }
+
+    // The tile itself, for a given cover photo (NULL: name only).
+    /**
+     * @return array{label: string, url: string, image: array}
+     */
+    private function tileFor(?MediaInterface $cover, string $label, Url $url): array
+    {
+        $item = $cover?->get('field_media_image')->first();
         $file = $item?->entity;
 
         return [
@@ -159,6 +209,18 @@ final class SubjectController extends ControllerBase
     private function findCollection(string $slug, string $collection): TermInterface
     {
         return $this->tree->childBySlug($this->findSet($slug), $collection) ?? throw new NotFoundHttpException();
+    }
+
+    // The Alle collection of every set that has one: Dieren › Alle, Gebouwen › Alle, …
+    /**
+     * @return \Drupal\taxonomy\TermInterface[]
+     */
+    private function allAlle(): array
+    {
+        return array_values(array_filter(array_map(
+            fn(TermInterface $set): ?TermInterface => $this->tree->alle($set),
+            $this->tree->sets(),
+        )));
     }
 
     // The readable address of a collection: /fotos/gebouwen/boerderijen.

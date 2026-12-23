@@ -20,6 +20,7 @@ use Drupal\taxonomy\TermInterface;
  * up the terms, so it also works for /collectie/<ID>:
  *
  *   /fotos/dieren          Home › Foto's
+ *   /fotos/alle            Home › Foto's
  *   /fotos/dieren/koeien   Home › Foto's › Dieren
  *   /collectie/64          Home › Foto's › Dieren      (Koeien, in Dieren)
  *
@@ -33,6 +34,7 @@ final class SubjectBreadcrumb implements BreadcrumbBuilderInterface
     // #region constants and constructor
     private const SUBJECT_ROUTE = 'landschapoost_media.subject';         // /fotos/{slug}
     private const COLLECTION_ROUTE = 'landschapoost_media.collection';   // /fotos/{slug}/{collection}
+    private const ALL_ROUTE = 'landschapoost_media.all';                 // /fotos/alle
     private const GALLERY_ROUTE = 'view.collection_gallery.page_1';      // /collectie/{term ID}
 
     public function __construct(
@@ -50,7 +52,7 @@ final class SubjectBreadcrumb implements BreadcrumbBuilderInterface
         $cacheable_metadata?->addCacheContexts(['route']);
 
         return match ($route_match->getRouteName()) {
-            self::SUBJECT_ROUTE, self::COLLECTION_ROUTE => TRUE,
+            self::SUBJECT_ROUTE, self::COLLECTION_ROUTE, self::ALL_ROUTE => TRUE,
             self::GALLERY_ROUTE => $this->setOfGallery($route_match) !== NULL,
             default => FALSE,
         };
