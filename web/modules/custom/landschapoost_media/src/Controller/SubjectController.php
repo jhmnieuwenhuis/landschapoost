@@ -84,27 +84,28 @@ final class SubjectController extends ControllerBase
     }
     // #endregion
 
-    // #region tile() — one tile: the collection's newest photo, a name, a link
+    // #region tile() — one tile: the collection's cover photo, a name, a link
     /**
-     * NULL when the collection has no photos: the caller leaves it out.
+     * NULL when the collection has no photos at all: the caller leaves it out.
+     * No landscape photo: a tile with the name only (decided 23 December 2026).
      *
      * @return array{label: string, url: string, image: array}|null
      */
     private function tile(TermInterface $collection, string $label, Url $url): ?array
     {
-        $media = $this->tree->newestPhoto($collection);
-        $item = $media?->get('field_media_image')->first();
-        $file = $item?->entity;
-        if (!$file instanceof FileInterface) {
+        if (!$this->tree->hasPhotos($collection)) {
             return NULL;
         }
+
+        $item = $this->tree->coverPhoto($collection)?->get('field_media_image')->first();
+        $file = $item?->entity;
 
         return [
             'label' => $label,
             'url' => $url->toString(),
             // The grid's own copy (Large, 480 px AVIF): scaled, never cropped,
             // so the watermark stays whole (18 · 9.4, *The enlarged photo*).
-            'image' => [
+            'image' => $file instanceof FileInterface ? [
                 '#theme' => 'image_style',
                 '#style_name' => 'large',
                 '#uri' => $file->getFileUri(),
@@ -112,7 +113,7 @@ final class SubjectController extends ControllerBase
                 '#height' => $item->height,      // so the page doesn't jump while loading
                 '#alt' => '',                    // decorative: the name under it says it all
                 '#attributes' => ['loading' => 'lazy'],
-            ],
+            ] : [],                              // no landscape photo: name only
         ];
     }
     // #endregion

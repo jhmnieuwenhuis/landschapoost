@@ -100,24 +100,67 @@ final class SubjectTree
     }
     // #endregion
 
-    // #region newestPhoto() — the cover photo of a collection
-    // The published Image in this collection with the latest shot time
-    // (Authored on = the shot time, set by the import). NULL = no photos:
-    // the caller then leaves the collection out (decided 23 December 2026).
-    public function newestPhoto(TermInterface $collection): ?MediaInterface
+    // #region setOf() — the set a collection belongs to: Koeien → Dieren
+    // NULL when the term's parent isn't one of the sets under Onderwerpen
+    // (a collection under Wandelingen or Info, or a set itself).
+    public function setOf(TermInterface $collection): ?TermInterface
+    {
+        $parents = $this->terms()->loadParents((int) $collection->id());
+        $parent = reset($parents);
+        if (!$parent instanceof TermInterface) {
+            return NULL;
+        }
+        foreach ($this->sets() as $set) {
+            if ((int) $set->id() === (int) $parent->id()) {
+                return $set;
+            }
+        }
+        return NULL;
+    }
+    // #endregion
+
+    // #region coverPhoto() and hasPhotos() — the tile of a collection
+    // coverPhoto(): the newest published LANDSCAPE photo (wider than tall) in
+    // this collection — only landscape covers (decided 23 December 2026).
+    // NULL when it has none: the tile then shows the name without a photo.
+    // "Newest" = the latest shot time (Authored on, set by the import).
+    public function coverPhoto(TermInterface $collection): ?MediaInterface
     {
         $storage = $this->entityTypeManager->getStorage('media');
-        $ids = $storage->getQuery()
+        // 25 at a time, newest first, until a landscape one turns up.
+        for ($start = 0;; $start += 25) {
+            $ids = $this->photoQuery($collection)
+                ->sort('created', 'DESC')
+                ->range($start, 25)
+                ->execute();
+            if (!$ids) {
+                return NULL;                   // looked at every photo: no landscape one
+            }
+            foreach ($storage->loadMultiple($ids) as $media) {
+                // Width and height are stored with the image field at import.
+                $image = $media instanceof MediaInterface ? $media->get('field_media_image')->first() : NULL;
+                if ($image && (int) $image->width > (int) $image->height) {
+                    return $media;
+                }
+            }
+        }
+    }
+
+    // hasPhotos(): does the collection have any published photo at all?
+    // FALSE = the caller leaves the collection out.
+    public function hasPhotos(TermInterface $collection): bool
+    {
+        return (bool) $this->photoQuery($collection)->range(0, 1)->count()->execute();
+    }
+
+    // The published Image photos in a collection, as visitors may see them.
+    private function photoQuery(TermInterface $collection): \Drupal\Core\Entity\Query\QueryInterface
+    {
+        return $this->entityTypeManager->getStorage('media')->getQuery()
             ->accessCheck(TRUE)                // visitors: only what they may see
             ->condition('bundle', 'image')
             ->condition('status', 1)           // and the same for me when logged in
-            ->condition('field_collections', $collection->id())
-            ->sort('created', 'DESC')
-            ->range(0, 1)
-            ->execute();
-
-        $media = $ids ? $storage->load(reset($ids)) : NULL;
-        return $media instanceof MediaInterface ? $media : NULL;
+            ->condition('field_collections', $collection->id());
     }
     // #endregion
 
