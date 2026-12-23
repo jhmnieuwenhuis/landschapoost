@@ -34,34 +34,37 @@ final class SubjectController extends ControllerBase
     // #endregion
 
     // #region overview() — /fotos: "Alle foto's", then one tile per set
+    // No photo twice on the page (decided 23 December 2026): the sets choose
+    // their covers first, "Alle foto's" last — it can pick from everything.
     public function overview(): array
     {
         $tiles = [];
-
-        // First tile: every photo of every set (decided 23 December 2026).
-        // Its cover is the newest of the sets' own covers.
-        $alles = $this->allAlle();
-        $covers = array_filter(array_map(
-            fn(TermInterface $alle): ?MediaInterface => $this->tree->coverPhoto($alle),
-            $alles,
-        ));
-        usort($covers, static fn(MediaInterface $a, MediaInterface $b): int =>
-        $b->getCreatedTime() <=> $a->getCreatedTime());   // newest first
-        if ($alles) {
-            $tiles[] = $this->tileFor(
-                reset($covers) ?: NULL,
-                (string) $this->t('Alle foto\'s'),
-                Url::fromRoute('landschapoost_media.all')
-            );
-        }
+        $used = [];                            // media IDs already a cover on this page
 
         foreach ($this->tree->sets() as $set) {
             // A set's tile uses its Alle collection: its cover, and no photos → no tile.
             $alle = $this->tree->alle($set);
             $url = Url::fromRoute('landschapoost_media.subject', ['slug' => $this->tree->slug($set)]);
-            if ($alle && ($tile = $this->tile($alle, $set->getName(), $url))) {
+            if ($alle && ($tile = $this->tile($alle, $set->getName(), $url, $used))) {
                 $tiles[] = $tile;
             }
+        }
+
+        // "Alle foto's" (every photo of every set): the newest of the sets'
+        // unused covers. Chosen last, shown first.
+        $alles = $this->allAlle();
+        if ($alles) {
+            $covers = array_filter(array_map(
+                fn(TermInterface $alle): ?MediaInterface => $this->tree->coverPhoto($alle, $used),
+                $alles,
+            ));
+            usort($covers, static fn(MediaInterface $a, MediaInterface $b): int =>
+            $b->getCreatedTime() <=> $a->getCreatedTime());   // newest first
+            array_unshift($tiles, $this->tileFor(
+                reset($covers) ?: NULL,
+                (string) $this->t('Alle foto\'s'),
+                Url::fromRoute('landschapoost_media.all')
+            ));
         }
 
         return [
@@ -75,20 +78,23 @@ final class SubjectController extends ControllerBase
     // #region set() — /fotos/gebouwen: tiles for Alle and the set's collections
     // Alle is one of the tiles, the first (decided 23 December 2026: no
     // embedded gallery). Every tile links to /fotos/<set>/<collection>.
+    // No photo twice on the page: the collections choose their covers first,
+    // Alle last — it has the most photos, so something is always left.
     public function set(string $slug): array
     {
         $set = $this->findSet($slug);
 
         $tiles = [];
-        $alle = $this->tree->alle($set);
-        if ($alle && ($tile = $this->tile($alle, (string) $this->t('Alle foto\'s'), $this->collectionUrl($set, $alle)))) {
-            $tiles[] = $tile;
-        }
+        $used = [];                            // media IDs already a cover on this page
         foreach ($this->tree->collections($set) as $collection) {
-            $tile = $this->tile($collection, $collection->getName(), $this->collectionUrl($set, $collection));
+            $tile = $this->tile($collection, $collection->getName(), $this->collectionUrl($set, $collection), $used);
             if ($tile) {
                 $tiles[] = $tile;               // empty collections are left out
             }
+        }
+        $alle = $this->tree->alle($set);
+        if ($alle && ($tile = $this->tile($alle, (string) $this->t('Alle foto\'s'), $this->collectionUrl($set, $alle), $used))) {
+            array_unshift($tiles, $tile);       // chosen last, shown first
         }
 
         return [
@@ -160,15 +166,21 @@ final class SubjectController extends ControllerBase
      * NULL when the collection has no photos at all: the caller leaves it out.
      * No landscape photo: a tile with the name only (decided 23 December 2026).
      *
+     * @param int[] $used  media IDs already a cover on this page; this cover is added
      * @return array{label: string, url: string, image: array}|null
      */
-    private function tile(TermInterface $collection, string $label, Url $url): ?array
+    private function tile(TermInterface $collection, string $label, Url $url, array &$used = []): ?array
     {
         if (!$this->tree->hasPhotos($collection)) {
             return NULL;
         }
 
-        return $this->tileFor($this->tree->coverPhoto($collection), $label, $url);
+        // $used: covers already on this page — skipped, and this one added.
+        $cover = $this->tree->coverPhoto($collection, $used);
+        if ($cover) {
+            $used[] = (int) $cover->id();
+        }
+        return $this->tileFor($cover, $label, $url);
     }
 
     // The tile itself, for a given cover photo (NULL: name only).

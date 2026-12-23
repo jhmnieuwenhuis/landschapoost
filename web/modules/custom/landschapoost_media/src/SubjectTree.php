@@ -138,24 +138,37 @@ final class SubjectTree
     // this collection — only landscape covers (decided 23 December 2026).
     // NULL when it has none: the tile then shows the name without a photo.
     // "Newest" = the latest shot time (Authored on, set by the import).
-    public function coverPhoto(TermInterface $collection): ?MediaInterface
+    //
+    // $skip: media IDs already used as a cover on the same page — the newest
+    // landscape photo NOT in that list wins, so no photo shows twice on one
+    // page (decided 23 December 2026). All its landscape photos already used?
+    // Then the newest one after all: a repeat is better than an empty tile.
+    /**
+     * @param int[] $skip
+     */
+    public function coverPhoto(TermInterface $collection, array $skip = []): ?MediaInterface
     {
         $storage = $this->entityTypeManager->getStorage('media');
-        // 25 at a time, newest first, until a landscape one turns up.
+        $first = NULL;                         // the newest landscape photo, used or not
+        // 25 at a time, newest first, until an unused landscape one turns up.
         for ($start = 0;; $start += 25) {
             $ids = $this->photoQuery($collection)
                 ->sort('created', 'DESC')
                 ->range($start, 25)
                 ->execute();
             if (!$ids) {
-                return NULL;                   // looked at every photo: no landscape one
+                return $first;                 // looked at every photo: none unused (or no landscape: NULL)
             }
             foreach ($storage->loadMultiple($ids) as $media) {
                 // Width and height are stored with the image field at import.
                 $image = $media instanceof MediaInterface ? $media->get('field_media_image')->first() : NULL;
-                if ($image && (int) $image->width > (int) $image->height) {
+                if (!$image || (int) $image->width <= (int) $image->height) {
+                    continue;                  // portrait or square: never a cover
+                }
+                if (!in_array((int) $media->id(), $skip, TRUE)) {
                     return $media;
                 }
+                $first ??= $media;
             }
         }
     }
