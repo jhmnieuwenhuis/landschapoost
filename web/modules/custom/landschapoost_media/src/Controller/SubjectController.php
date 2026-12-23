@@ -12,10 +12,11 @@ use Drupal\taxonomy\TermInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The subject pages: /onderwerpen and /onderwerpen/{slug} (document 18, 9.5).
+ * The photo pages (document 18, 9.5):
  *
- * /onderwerpen          one tile per set (Dieren, Gebouwen, …)
- * /onderwerpen/dieren   one tile per collection, Alle first ("Alle foto's")
+ *   /fotos                       one tile per set (Dieren, Gebouwen, …)
+ *   /fotos/gebouwen              one tile per collection, Alle first ("Alle foto's")
+ *   /fotos/gebouwen/boerderijen  the collection's gallery (the View of 18 · 9.2)
  *
  * A tile shows the collection's newest landscape photo (decided 23 December
  * 2026) with its name. Terms are found by name, never by ID (SubjectTree).
@@ -30,7 +31,7 @@ final class SubjectController extends ControllerBase
     ) {}
     // #endregion
 
-    // #region overview() — /onderwerpen: one tile per set
+    // #region overview() — /fotos: one tile per set
     public function overview(): array
     {
         $tiles = [];
@@ -51,20 +52,20 @@ final class SubjectController extends ControllerBase
     }
     // #endregion
 
-    // #region set() — /onderwerpen/dieren: tiles for Alle and the set's collections
+    // #region set() — /fotos/gebouwen: tiles for Alle and the set's collections
     // Alle is one of the tiles, the first (decided 23 December 2026: no
-    // embedded gallery). Every tile links to its gallery page /collectie/<ID>.
+    // embedded gallery). Every tile links to /fotos/<set>/<collection>.
     public function set(string $slug): array
     {
         $set = $this->findSet($slug);
 
         $tiles = [];
         $alle = $this->tree->alle($set);
-        if ($alle && ($tile = $this->tile($alle, (string) $this->t('Alle foto\'s'), $this->galleryUrl($alle)))) {
+        if ($alle && ($tile = $this->tile($alle, (string) $this->t('Alle foto\'s'), $this->collectionUrl($set, $alle)))) {
             $tiles[] = $tile;
         }
         foreach ($this->tree->collections($set) as $collection) {
-            $tile = $this->tile($collection, $collection->getName(), $this->galleryUrl($collection));
+            $tile = $this->tile($collection, $collection->getName(), $this->collectionUrl($set, $collection));
             if ($tile) {
                 $tiles[] = $tile;               // empty collections are left out
             }
@@ -81,6 +82,35 @@ final class SubjectController extends ControllerBase
     public function setTitle(string $slug): string
     {
         return $this->findSet($slug)->getName();
+    }
+    // #endregion
+
+    // #region collection() — /fotos/gebouwen/boerderijen: one collection's gallery
+    // The same View as /collectie/<ID> (18 · 9.2), embedded with the
+    // collection's term as its contextual filter — so the justified rows, the
+    // pager and the lightbox come along by themselves (decided 23 December
+    // 2026: readable addresses for the collections under Onderwerpen too).
+    public function collection(string $slug, string $collection): array
+    {
+        $term = $this->findCollection($slug, $collection);
+
+        return [
+            '#type' => 'view',
+            '#name' => 'collection_gallery',
+            '#display_id' => 'page_1',
+            '#arguments' => [$term->id()],
+            '#cache' => $this->cacheTags(),
+        ];
+    }
+
+    // The page title: the collection's name; for Alle "Alle foto's".
+    public function collectionTitle(string $slug, string $collection): string
+    {
+        $set = $this->findSet($slug);
+        $term = $this->findCollection($slug, $collection);
+        return $this->tree->alle($set)?->id() === $term->id()
+            ? (string) $this->t('Alle foto\'s')
+            : $term->getName();
     }
     // #endregion
 
@@ -125,10 +155,19 @@ final class SubjectController extends ControllerBase
         return $this->tree->setBySlug($slug) ?? throw new NotFoundHttpException();
     }
 
-    // The existing gallery page of one collection (the View of 18 · 9.2).
-    private function galleryUrl(TermInterface $collection): Url
+    // The collection behind /fotos/<set>/<collection>, or "Page not found".
+    private function findCollection(string $slug, string $collection): TermInterface
     {
-        return Url::fromUserInput('/collectie/' . $collection->id());
+        return $this->tree->childBySlug($this->findSet($slug), $collection) ?? throw new NotFoundHttpException();
+    }
+
+    // The readable address of a collection: /fotos/gebouwen/boerderijen.
+    private function collectionUrl(TermInterface $set, TermInterface $collection): Url
+    {
+        return Url::fromRoute('landschapoost_media.collection', [
+            'slug' => $this->tree->slug($set),
+            'collection' => $this->tree->slug($collection),
+        ]);
     }
 
     // When Drupal must rebuild these pages: after any term or media change —

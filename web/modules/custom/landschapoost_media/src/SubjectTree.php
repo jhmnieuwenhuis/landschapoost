@@ -17,9 +17,10 @@ use Drupal\taxonomy\TermInterface;
  * starts from the top term named "Onderwerpen" and walks down by name.
  *
  *   Onderwerpen            root()
- *     Dieren               sets(), setBySlug('dieren')
+ *     Dieren               sets(), setBySlug('dieren')         — /fotos/dieren
  *       Alle               alle($set)       — the set's main gallery
  *       Koeien, Vogels …   collections($set) — the others, Alle left out
+ *                          childBySlug($set, 'koeien')        — /fotos/dieren/koeien
  */
 final class SubjectTree
 {
@@ -69,6 +70,19 @@ final class SubjectTree
         foreach ($this->sets() as $set) {
             if ($this->slug($set) === $slug) {
                 return $set;
+            }
+        }
+        return NULL;
+    }
+    // #endregion
+
+    // #region childBySlug() — a collection of a set by its URL name
+    // childBySlug(Gebouwen, 'boerderijen') → Boerderijen; 'alle' → Alle.
+    public function childBySlug(TermInterface $set, string $slug): ?TermInterface
+    {
+        foreach ($this->children($set) as $child) {
+            if ($this->slug($child) === $slug) {
+                return $child;
             }
         }
         return NULL;
@@ -150,7 +164,7 @@ final class SubjectTree
     // FALSE = the caller leaves the collection out.
     public function hasPhotos(TermInterface $collection): bool
     {
-        return (bool) $this->photoQuery($collection)->range(0, 1)->count()->execute();
+        return (bool) $this->photoQuery($collection)->count()->execute();
     }
 
     // The published Image photos in a collection, as visitors may see them.

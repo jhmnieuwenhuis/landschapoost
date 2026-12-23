@@ -1,19 +1,29 @@
-# #region subject pages (document 18, 9.5)
-# /onderwerpen — every subject set under Onderwerpen.
+# #region photo pages (document 18, 9.5)
+# /fotos — one tile per subject set under Onderwerpen (title "Foto's",
+# decided 23 December 2026; the Lightroom/Collecties term stays "Onderwerpen").
 landschapoost_media.subjects:
-  path: "/onderwerpen"
+  path: "/fotos"
   defaults:
     _controller: '\Drupal\landschapoost_media\Controller\SubjectController::overview'
-    _title: "Onderwerpen"
+    _title: "Foto's"
   requirements:
     _permission: "access content" # same as the gallery View: visitors may see it
 
-# /onderwerpen/dieren — one set: its Alle gallery and its other collections.
+# /fotos/gebouwen — one set: a tile per collection, Alle first.
 landschapoost_media.subject:
-  path: "/onderwerpen/{slug}"
+  path: "/fotos/{slug}"
   defaults:
     _controller: '\Drupal\landschapoost_media\Controller\SubjectController::set'
     _title_callback: '\Drupal\landschapoost_media\Controller\SubjectController::setTitle'
+  requirements:
+    _permission: "access content" # unknown names: the controller answers "Page not found"
+
+# /fotos/gebouwen/boerderijen — one collection's gallery (/fotos/gebouwen/alle for Alle).
+landschapoost_media.collection:
+  path: "/fotos/{slug}/{collection}"
+  defaults:
+    _controller: '\Drupal\landschapoost_media\Controller\SubjectController::collection'
+    _title_callback: '\Drupal\landschapoost_media\Controller\SubjectController::collectionTitle'
   requirements:
     _permission: "access content"
 # #endregion

@@ -16,11 +16,12 @@ use Drupal\taxonomy\TermInterface;
 /**
  * Breadcrumbs that follow the Onderwerpen tree (document 18, 9.5, piece 3b).
  *
- * Drupal's own breadcrumb only cuts the address at each "/", so a collection
- * page (/collectie/64) got "Home" only. This one walks up the terms instead:
+ * Drupal's own breadcrumb only cuts the address at each "/"; this one walks
+ * up the terms, so it also works for /collectie/<ID>:
  *
- *   /onderwerpen/dieren   Home › Onderwerpen
- *   /collectie/64         Home › Onderwerpen › Dieren      (Koeien, in Dieren)
+ *   /fotos/dieren          Home › Foto's
+ *   /fotos/dieren/koeien   Home › Foto's › Dieren
+ *   /collectie/64          Home › Foto's › Dieren      (Koeien, in Dieren)
  *
  * The current page itself is left out, as in Drupal's own breadcrumb.
  * Collections outside Onderwerpen (Wandelingen, Info) are left to Drupal.
@@ -30,8 +31,9 @@ final class SubjectBreadcrumb implements BreadcrumbBuilderInterface
     use StringTranslationTrait;   // $this->t(): "Home" in the visitor's language
 
     // #region constants and constructor
-    private const SUBJECT_ROUTE = 'landschapoost_media.subject';        // /onderwerpen/{slug}
-    private const GALLERY_ROUTE = 'view.collection_gallery.page_1';     // /collectie/{term ID}
+    private const SUBJECT_ROUTE = 'landschapoost_media.subject';         // /fotos/{slug}
+    private const COLLECTION_ROUTE = 'landschapoost_media.collection';   // /fotos/{slug}/{collection}
+    private const GALLERY_ROUTE = 'view.collection_gallery.page_1';      // /collectie/{term ID}
 
     public function __construct(
         private readonly SubjectTree $tree,
@@ -48,22 +50,26 @@ final class SubjectBreadcrumb implements BreadcrumbBuilderInterface
         $cacheable_metadata?->addCacheContexts(['route']);
 
         return match ($route_match->getRouteName()) {
-            self::SUBJECT_ROUTE => TRUE,
+            self::SUBJECT_ROUTE, self::COLLECTION_ROUTE => TRUE,
             self::GALLERY_ROUTE => $this->setOfGallery($route_match) !== NULL,
             default => FALSE,
         };
     }
     // #endregion
 
-    // #region build() — Home › Onderwerpen (› set)
+    // #region build() — Home › Foto's (› set)
     public function build(RouteMatchInterface $route_match): Breadcrumb
     {
         $breadcrumb = new Breadcrumb();
         $breadcrumb->addLink(Link::createFromRoute($this->t('Home'), '<front>'));
-        $breadcrumb->addLink(Link::createFromRoute($this->t('Onderwerpen'), 'landschapoost_media.subjects'));
+        $breadcrumb->addLink(Link::createFromRoute($this->t("Foto's"), 'landschapoost_media.subjects'));
 
         // On a collection page: also the set it belongs to.
-        $set = $route_match->getRouteName() === self::GALLERY_ROUTE ? $this->setOfGallery($route_match) : NULL;
+        $set = match ($route_match->getRouteName()) {
+            self::COLLECTION_ROUTE => $this->tree->setBySlug((string) $route_match->getRawParameter('slug')),
+            self::GALLERY_ROUTE => $this->setOfGallery($route_match),
+            default => NULL,
+        };
         if ($set) {
             $breadcrumb->addLink(Link::createFromRoute($set->getName(), self::SUBJECT_ROUTE, [
                 'slug' => $this->tree->slug($set),
@@ -77,7 +83,7 @@ final class SubjectBreadcrumb implements BreadcrumbBuilderInterface
     }
     // #endregion
 
-    // #region setOfGallery() — the set of the collection a gallery page shows
+    // #region setOfGallery() — the set of the collection a /collectie page shows
     // /collectie/64 → term 64 (Koeien) → its set (Dieren). NULL when the term
     // doesn't exist or isn't a collection under Onderwerpen.
     private function setOfGallery(RouteMatchInterface $route_match): ?TermInterface
