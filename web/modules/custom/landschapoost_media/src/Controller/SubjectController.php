@@ -8,6 +8,7 @@ use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
 use Drupal\file\FileInterface;
 use Drupal\media\MediaInterface;
+use Drupal\landschapoost_media\RegionPlaces;
 use Drupal\landschapoost_media\SubjectTree;
 use Drupal\taxonomy\TermInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -15,10 +16,12 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The photo pages (document 18, 9.5):
  *
- *   /fotos                       "Alle foto's" first, then one tile per set (Dieren, Gebouwen, …)
+ *   /fotos                       "Alle foto's" first, then one tile per set (Dieren, Gebouwen, …), then Regio
  *   /fotos/alle                  every photo of every set together, one gallery
  *   /fotos/gebouwen              one tile per collection, Alle first ("Alle foto's")
  *   /fotos/gebouwen/boerderijen  the collection's gallery (the View of 18 · 9.2)
+ *   /fotos/regio                 one tile per plaats, grouped by province (18 · 9.7)
+ *   /fotos/regio/diepenheim      the photos taken in that plaats
  *
  * A tile shows the collection's newest landscape photo (decided 23 December
  * 2026) with its name. Terms are found by name, never by ID (SubjectTree).
@@ -30,10 +33,11 @@ final class SubjectController extends ControllerBase
     // type (autowiring) — hence the class-name alias in services.yml.
     public function __construct(
         private readonly SubjectTree $tree,
+        private readonly RegionPlaces $regionPlaces,
     ) {}
     // #endregion
 
-    // #region overview() — /fotos: "Alle foto's", then one tile per set
+    // #region overview() — /fotos: "Alle foto's", one tile per set, then Regio
     // No photo twice on the page (decided 23 December 2026): the sets choose
     // their covers first, "Alle foto's" last — it can pick from everything.
     public function overview(): array
@@ -50,18 +54,26 @@ final class SubjectController extends ControllerBase
             }
         }
 
+        // Regio: after the subjects (18 · 9.7). No photo with a place → no tile.
+        $places = $this->regionPlaces->places();
+        if ($places) {
+            $cover = $this->newestCover($places, $used);
+            if ($cover) {
+                $used[] = (int) $cover->id();
+            }
+            $tiles[] = $this->tileFor(
+                $cover,
+                (string) $this->t('Regio'),
+                Url::fromRoute('landschapoost_media.region')
+            );
+        }
+
         // "Alle foto's" (every photo of every set): the newest of the sets'
         // unused covers. Chosen last, shown first.
         $alles = $this->allAlle();
         if ($alles) {
-            $covers = array_filter(array_map(
-                fn(TermInterface $alle): ?MediaInterface => $this->tree->coverPhoto($alle, $used),
-                $alles,
-            ));
-            usort($covers, static fn(MediaInterface $a, MediaInterface $b): int =>
-            $b->getCreatedTime() <=> $a->getCreatedTime());   // newest first
             array_unshift($tiles, $this->tileFor(
-                reset($covers) ?: NULL,
+                $this->newestCover($alles, $used),
                 (string) $this->t('Alle foto\'s'),
                 Url::fromRoute('landschapoost_media.all')
             ));
@@ -161,6 +173,52 @@ final class SubjectController extends ControllerBase
     }
     // #endregion
 
+    // #region region() — /fotos/regio: a tile per plaats, grouped by province
+    // Every photo has one plaats, so no photo can show twice here.
+    public function region(): array
+    {
+        $build = ['#cache' => $this->cacheTags()];
+        foreach ($this->regionPlaces->byProvince() as $province => $places) {
+            $tiles = [];
+            foreach ($places as $slug => $place) {
+                $url = Url::fromRoute('landschapoost_media.place', ['place' => $slug]);
+                if ($tile = $this->tile($place, $place->getName(), $url)) {
+                    $tiles[] = $tile;
+                }
+            }
+            $build[] = [
+                '#theme' => 'landschapoost_tiles',
+                '#heading' => $province !== '' ? $province : NULL,
+                '#tiles' => $tiles,
+            ];
+        }
+        return $build;
+    }
+    // #endregion
+
+    // #region place() — /fotos/regio/diepenheim: the photos of one plaats
+    // The gallery View again, now its display "place" with two filters: the
+    // photos in the Alle collections (as on /fotos/alle) that were also taken here.
+    public function place(string $place): array
+    {
+        $term = $this->findPlace($place);
+
+        return [
+            '#type' => 'view',
+            '#name' => 'collection_gallery',
+            '#display_id' => 'place',
+            '#arguments' => [implode('+', $this->tree->alleIds()), $term->id()],
+            '#cache' => $this->cacheTags(),
+        ];
+    }
+
+    // The page title: 'Diepenheim, Overijssel'.
+    public function placeTitle(string $place): string
+    {
+        return $this->regionPlaces->title($this->findPlace($place));
+    }
+    // #endregion
+
     // #region tile() — one tile: the collection's cover photo, a name, a link
     /**
      * NULL when the collection has no photos at all: the caller leaves it out.
@@ -181,6 +239,27 @@ final class SubjectController extends ControllerBase
             $used[] = (int) $cover->id();
         }
         return $this->tileFor($cover, $label, $url);
+    }
+
+    // The newest cover photo of several collections (or plaatsen) together.
+    // Not used on this page yet, if there is one: coverPhoto() gives a used
+    // photo back when a collection has no other, so those are the last choice.
+    /**
+     * @param \Drupal\taxonomy\TermInterface[] $terms
+     * @param int[] $used
+     */
+    private function newestCover(array $terms, array $used): ?MediaInterface
+    {
+        $covers = array_filter(array_map(
+            fn(TermInterface $term): ?MediaInterface => $this->tree->coverPhoto($term, $used),
+            $terms,
+        ));
+        $unused = array_filter($covers, static fn(MediaInterface $cover): bool =>
+            !in_array((int) $cover->id(), $used, TRUE));
+        $covers = $unused ?: $covers;
+        usort($covers, static fn(MediaInterface $a, MediaInterface $b): int =>
+            $b->getCreatedTime() <=> $a->getCreatedTime());   // newest first
+        return $covers[0] ?? NULL;
     }
 
     // The tile itself, for a given cover photo (NULL: name only).
@@ -221,6 +300,12 @@ final class SubjectController extends ControllerBase
     private function findCollection(string $slug, string $collection): TermInterface
     {
         return $this->tree->childBySlug($this->findSet($slug), $collection) ?? throw new NotFoundHttpException();
+    }
+
+    // The plaats behind /fotos/regio/<plaats>, or "Page not found".
+    private function findPlace(string $slug): TermInterface
+    {
+        return $this->regionPlaces->places()[$slug] ?? throw new NotFoundHttpException();
     }
 
     // The Alle collection of every set that has one: Dieren › Alle, Gebouwen › Alle, …

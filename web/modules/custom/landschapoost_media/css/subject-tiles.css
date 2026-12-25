@@ -12,6 +12,11 @@
   list-style: none;
 }
 
+/* /fotos/regio: one group of tiles per province, with its name above it. */
+.lo-tiles + .lo-tiles {
+  margin-top: 2.5rem;
+}
+
 .lo-tiles__link {
   display: block;
   color: inherit;

@@ -22,6 +22,8 @@ use Drupal\taxonomy\TermInterface;
  *   /fotos/dieren          Home › Foto's
  *   /fotos/alle            Home › Foto's
  *   /fotos/dieren/koeien   Home › Foto's › Dieren
+ *   /fotos/regio           Home › Foto's
+ *   /fotos/regio/laren     Home › Foto's › Regio
  *   /collectie/64          Home › Foto's › Dieren      (Koeien, in Dieren)
  *
  * The current page itself is left out, as in Drupal's own breadcrumb.
@@ -35,6 +37,8 @@ final class SubjectBreadcrumb implements BreadcrumbBuilderInterface
     private const SUBJECT_ROUTE = 'landschapoost_media.subject';         // /fotos/{slug}
     private const COLLECTION_ROUTE = 'landschapoost_media.collection';   // /fotos/{slug}/{collection}
     private const ALL_ROUTE = 'landschapoost_media.all';                 // /fotos/alle
+    private const REGION_ROUTE = 'landschapoost_media.region';           // /fotos/regio
+    private const PLACE_ROUTE = 'landschapoost_media.place';             // /fotos/regio/{place}
     private const GALLERY_ROUTE = 'view.collection_gallery.page_1';      // /collectie/{term ID}
 
     public function __construct(
@@ -52,7 +56,8 @@ final class SubjectBreadcrumb implements BreadcrumbBuilderInterface
         $cacheable_metadata?->addCacheContexts(['route']);
 
         return match ($route_match->getRouteName()) {
-            self::SUBJECT_ROUTE, self::COLLECTION_ROUTE, self::ALL_ROUTE => TRUE,
+            self::SUBJECT_ROUTE, self::COLLECTION_ROUTE, self::ALL_ROUTE,
+            self::REGION_ROUTE, self::PLACE_ROUTE => TRUE,
             self::GALLERY_ROUTE => $this->setOfGallery($route_match) !== NULL,
             default => FALSE,
         };
@@ -76,6 +81,11 @@ final class SubjectBreadcrumb implements BreadcrumbBuilderInterface
             $breadcrumb->addLink(Link::createFromRoute($set->getName(), self::SUBJECT_ROUTE, [
                 'slug' => $this->tree->slug($set),
             ]));
+        }
+
+        // On a plaats page: also Regio.
+        if ($route_match->getRouteName() === self::PLACE_ROUTE) {
+            $breadcrumb->addLink(Link::createFromRoute($this->t('Regio'), self::REGION_ROUTE));
         }
 
         // Rebuild per page, and when terms change (a renamed set or collection).

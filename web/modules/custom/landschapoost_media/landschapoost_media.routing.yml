@@ -19,6 +19,25 @@ landschapoost_media.all:
   requirements:
     _permission: "access content"
 
+# /fotos/regio — a tile per plaats, grouped by province (document 18, 9.7).
+# Fixed paths again, so Drupal prefers these two over /fotos/{slug}… below.
+landschapoost_media.region:
+  path: "/fotos/regio"
+  defaults:
+    _controller: '\Drupal\landschapoost_media\Controller\SubjectController::region'
+    _title: "Regio"
+  requirements:
+    _permission: "access content"
+
+# /fotos/regio/diepenheim — the photos taken in one plaats.
+landschapoost_media.place:
+  path: "/fotos/regio/{place}"
+  defaults:
+    _controller: '\Drupal\landschapoost_media\Controller\SubjectController::place'
+    _title_callback: '\Drupal\landschapoost_media\Controller\SubjectController::placeTitle'
+  requirements:
+    _permission: "access content" # unknown places: the controller answers "Page not found"
+
 # /fotos/gebouwen — one set: a tile per collection, Alle first.
 landschapoost_media.subject:
   path: "/fotos/{slug}"

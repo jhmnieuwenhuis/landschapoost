@@ -10,6 +10,12 @@ services:
     arguments: ["@entity_type.manager", "@transliteration"]
   # Alias by class name, so the controller (piece 2) can ask for it by type.
   Drupal\landschapoost_media\SubjectTree: "@landschapoost_media.subject_tree"
+  # The places under Regio that have photos (document 18, 9.7).
+  landschapoost_media.region_places:
+    class: Drupal\landschapoost_media\RegionPlaces
+    arguments: ["@entity_type.manager", "@landschapoost_media.subject_tree"]
+  # Alias by class name, so the controller can ask for it by type.
+  Drupal\landschapoost_media\RegionPlaces: "@landschapoost_media.region_places"
   # Breadcrumbs that follow the Onderwerpen tree (document 18, 9.5).
   # The tag makes Drupal ask it; priority 100 = before Drupal's own (priority 0).
   landschapoost_media.subject_breadcrumb:

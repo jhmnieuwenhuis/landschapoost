@@ -26,11 +26,14 @@ final class SubjectTree
 {
     // #region constants and constructor
     private const VOCABULARY = 'collection';
+    private const REGION = 'region';      // the vocabulary Regio (photoQuery())
     private const ROOT = 'Onderwerpen';   // the top term of the subject sets
     private const ALL = 'Alle';           // every set has one child with exactly this name
 
     // Looked up once per request: the root term (FALSE = searched, not found).
     private TermInterface|false|null $root = NULL;
+    // Also once per request: the IDs of all Alle collections (alleIds()).
+    private ?array $alleIds = NULL;
 
     public function __construct(
         private readonly EntityTypeManagerInterface $entityTypeManager,
@@ -114,6 +117,24 @@ final class SubjectTree
     }
     // #endregion
 
+    // #region alleIds() — the Alle collections of all sets: every photo under Onderwerpen
+    /**
+     * @return int[]
+     */
+    public function alleIds(): array
+    {
+        if ($this->alleIds === NULL) {
+            $this->alleIds = [];
+            foreach ($this->sets() as $set) {
+                if ($alle = $this->alle($set)) {
+                    $this->alleIds[] = (int) $alle->id();
+                }
+            }
+        }
+        return $this->alleIds;
+    }
+    // #endregion
+
     // #region setOf() — the set a collection belongs to: Koeien → Dieren
     // NULL when the term's parent isn't one of the sets under Onderwerpen
     // (a collection under Wandelingen or Info, or a set itself).
@@ -181,13 +202,23 @@ final class SubjectTree
     }
 
     // The published Image photos in a collection, as visitors may see them.
+    // Also for a plaats from Regio (document 18, 9.7): then the photos taken
+    // there, but only those under Onderwerpen — photos that are only in
+    // Wandelingen, Info or Site stay out of the photo pages.
     private function photoQuery(TermInterface $collection): \Drupal\Core\Entity\Query\QueryInterface
     {
-        return $this->entityTypeManager->getStorage('media')->getQuery()
+        $query = $this->entityTypeManager->getStorage('media')->getQuery()
             ->accessCheck(TRUE)                // visitors: only what they may see
             ->condition('bundle', 'image')
-            ->condition('status', 1)           // and the same for me when logged in
-            ->condition('field_collections', $collection->id());
+            ->condition('status', 1);          // and the same for me when logged in
+
+        if ($collection->bundle() === self::REGION) {
+            return $query
+                ->condition('field_location', $collection->id())
+                // [0] = no Alle collections at all: finds nothing, instead of an SQL error.
+                ->condition('field_collections', $this->alleIds() ?: [0], 'IN');
+        }
+        return $query->condition('field_collections', $collection->id());
     }
     // #endregion
 
