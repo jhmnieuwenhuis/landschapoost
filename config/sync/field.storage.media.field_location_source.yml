@@ -1,0 +1,30 @@
+uuid: 3c7ae7da-bf6e-4372-a3ce-795afd883ef5
+langcode: nl
+status: true
+dependencies:
+  module:
+    - media
+    - options
+id: media.field_location_source
+field_name: field_location_source
+entity_type: media
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: kadaster
+      label: Kadaster
+    -
+      value: lightroom
+      label: Lightroom
+    -
+      value: none
+      label: None
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

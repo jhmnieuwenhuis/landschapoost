@@ -1,0 +1,9 @@
+uuid: 9dc215d7-ee4f-402d-849a-330f167a635e
+langcode: nl
+status: true
+dependencies: {  }
+name: Gemeenten
+vid: municipality
+description: 'Filled by the import, from the Kadaster.'
+weight: 0
+new_revision: false

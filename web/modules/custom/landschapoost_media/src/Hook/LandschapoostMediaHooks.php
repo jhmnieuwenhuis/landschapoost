@@ -8,6 +8,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\landschapoost_media\KadasterPlaceFinder;
 use Drupal\landschapoost_media\PhotoMetadataReader;
 
 use Drupal\file\FileInterface;
@@ -22,12 +23,19 @@ class LandschapoostMediaHooks
     //
 
     // Constants and constructor
-    // The names this class works with, and the three services Drupal injects
+    // The names this class works with, and the services Drupal injects
     // (constructor property promotion: each parameter is also a private property).
 
     private const VOCABULARY = 'region';
     private const FIELD_NAME = 'field_location';
     private const GPS_FIELD = 'field_gps';
+    // The gemeente: its own list and field; and where the place came from.
+    private const MUNICIPALITY_VOCABULARY = 'municipality';
+    private const MUNICIPALITY_FIELD = 'field_municipality';
+    private const SOURCE_FIELD = 'field_location_source';
+    private const KADASTER = 'kadaster';
+    private const LIGHTROOM = 'lightroom';
+    private const NONE = 'none';
     // Photo details: field on Image => key in the reader's result.
     private const DETAIL_FIELDS = [
         'field_title'        => 'title',
@@ -44,106 +52,167 @@ class LandschapoostMediaHooks
         private readonly FileSystemInterface $fileSystem,
         private readonly MessengerInterface $messenger,
         private readonly PhotoMetadataReader $metadataReader,   // photo details (part 9, step 3)
-
+        private readonly KadasterPlaceFinder $placeFinder,      // plaats and gemeente from GPS (part 9, step 7)
     ) {}
     
-    // fillLocation() — IPTC province + town → field_location
-    // Runs on every save of an Image. Reads province (2#095) and town (2#090)
-    // from the IPTC block; Lightroom wins: a different place replaces the
-    // current Location, the same place changes nothing.
+    // #region fillLocation() — the place: Kadaster first, then Lightroom, otherwise none
+    // Runs on every save of an Image and fills three fields:
+    //   field_location         the plaats, a Regio term under its province
+    //   field_municipality     the gemeente (only known from the Kadaster)
+    //   field_location_source  kadaster, lightroom or none; empty = not looked up yet
+    // Lightroom stays in charge: the GPS and City both come from the file.
 
     /**
      * Implements hook_media_presave().
-     *
-     * //this hook will only be called when a media entity is saved, not when a file is saved.
      */
     #[Hook('media_presave')]
     public function fillLocation(MediaInterface $media): void
     {
-        // Guards: only Image media with a real file on disk
-        //is media of type image? if not, return
+        // #region Guards: only Image media with a real file on disk
         if ($media->bundle() !== 'image') {
             return;
         }
-
-        // Get the file entity from the media entity.
         $file = $media->get('field_media_image')->entity;
         if (!$file instanceof FileInterface) {
             $this->messenger->addWarning('Not a file: ' . $media->label());
             return;
         }
-
-        // Get the real path of the file.
-        $uri = $file->getFileUri(); // public://afbeeldingen/…
-        $path = $this->fileSystem->realpath($uri);
+        $path = $this->fileSystem->realpath($file->getFileUri());   // public://afbeeldingen/… → the path on disk
         if ($path === false) {
             $this->messenger->addWarning('Could not resolve file path for ' . $media->label());
             return;
         }
+        // Code deployed before its config? Then the new fields don't exist yet: skip.
+        if (!$media->hasField(self::MUNICIPALITY_FIELD) || !$media->hasField(self::SOURCE_FIELD)) {
+            return;
+        }
+        // #endregion
 
-        // Read IPTC: APP13 block → province and town
+        // #region 1. The Kadaster, when the file has GPS
+        $gps = $this->readGps($path);
+        if ($gps !== null) {
+            // Looked up before, and the photo is still at the same spot: done.
+            // This keeps an ordinary save from asking the Kadaster again.
+            $fromKadaster = $media->get(self::SOURCE_FIELD)->value === self::KADASTER;
+            if (
+                $fromKadaster && !$media->get(self::FIELD_NAME)->isEmpty()
+                && !$this->hasMoved($media, $gps) && !$this->placeEdited($media)
+            ) {
+                return;
+            }
+
+            try {
+                $found = $this->placeFinder->find($gps['lat'], $gps['lon']);
+            } catch (\RuntimeException $e) {
+                $this->messenger->addWarning($media->label() . ': ' . $e->getMessage());
+                // A photo that has a place keeps it. The empty source says "not
+                // looked up yet", so the next save tries again.
+                if (!$media->get(self::FIELD_NAME)->isEmpty()) {
+                    $media->set(self::SOURCE_FIELD, null);
+                    return;
+                }
+                $found = null;   // a new photo: use Lightroom's City for now
+            }
+
+            if ($found !== null) {
+                $this->setPlace($media, $found['province'], $found['place'], $found['municipality'], self::KADASTER);
+                return;
+            }
+        }
+        // #endregion
+
+        // #region 2. Lightroom's City: no GPS, outside the Netherlands, or no answer
+        [$province, $city] = $this->readCity($path);
+        if ($province !== '' && $city !== '') {
+            $this->setPlace($media, $province, $city, null, self::LIGHTROOM);
+            return;
+        }
+        // #endregion
+
+        // #region 3. Neither: no place
+        // Also empties an older place: GPS taken out of the file for privacy must
+        // not leave the plaats behind that was looked up with it.
+        $this->messenger->addWarning('No place found for ' . $media->label());
+        $media->set(self::FIELD_NAME, null);
+        $media->set(self::MUNICIPALITY_FIELD, null);
+        $media->set(self::SOURCE_FIELD, self::NONE);
+        // #endregion
+    }
+    // #endregion
+
+    // #region setPlace() — store plaats, gemeente and source on the photo
+    // No $media->save() here: presave runs during the save, so setting the
+    // fields is enough — Drupal stores them right after this hook.
+    private function setPlace(MediaInterface $media, string $province, string $place, ?string $municipality, string $source): void
+    {
+        // The field holds the plaats term; the province is that term's parent.
+        // ?-> (nullsafe) gives null instead of an error when the field is empty.
+        $current = $media->get(self::FIELD_NAME)->entity;
+        $old = $current ? $current->getName() . ', ' . $current->get('parent')->entity?->getName() : '(none)';
+        $new = $place . ', ' . $province;
+
+        if ($old !== $new) {
+            // The province at the top (parent 0), the plaats under it.
+            $provinceId = $this->findOrCreateTerm($province, 0);
+            $media->set(self::FIELD_NAME, ['target_id' => $this->findOrCreateTerm($place, $provinceId)]);
+            $this->messenger->addStatus($media->label() . ': ' . $old . ' → ' . $new . ' (' . $source . ')');
+        }
+
+        // The gemeente has its own list, without levels. Lightroom doesn't tell
+        // whether City is a gemeente or a plaats, so then the field stays empty.
+        $media->set(self::MUNICIPALITY_FIELD, $municipality === null
+            ? null
+            : ['target_id' => $this->findOrCreateTerm($municipality, 0, self::MUNICIPALITY_VOCABULARY)]);
+        $media->set(self::SOURCE_FIELD, $source);
+    }
+    // #endregion
+
+    // #region readCity() — Lightroom's province and City from the IPTC block
+    // Returns [province, city]; an empty text when it isn't in the file.
+    private function readCity(string $path): array
+    {
         // getimagesize() fills $info with the file's APP blocks; IPTC is in APP13.
-        // The @ hides PHP warnings for odd files (the checks below handle them).
-
-        // Get the IPTC data from the image file.
+        // The @ hides PHP warnings for odd files.
         $info = [];
         @getimagesize($path, $info);
-        if (!isset($info['APP13'])) {
-            $this->messenger->addWarning('No IPTC data found for ' . $media->label());
-            return;
-        }
+        $iptc = isset($info['APP13']) ? (iptcparse($info['APP13']) ?: []) : [];
 
-        // Parse the IPTC data.
-        $iptc = iptcparse($info['APP13']);
-        if ($iptc === false) {
-            $this->messenger->addWarning('Failed to parse IPTC data for ' . $media->label());
-            return;
-        }
+        // 2#095 = Province-State, 2#090 = City.
+        return [trim($iptc['2#095'][0] ?? ''), trim($iptc['2#090'][0] ?? '')];
+    }
+    // #endregion
 
-        // Get the province and town from the IPTC data.
-        $province = trim($iptc['2#095'][0] ?? '');
-        $town = trim($iptc['2#090'][0] ?? '');
-
-        // Compare with the current Location — stop when nothing changed
-        // The field holds the town term; the province is that term's parent.
-        // ?-> (nullsafe) gives null instead of an error when the field is empty.
-
-        //self means "this class". You need it because a constant belongs to the class, not to one object made from it.
-        $current = $media->get(self::FIELD_NAME)->entity;        // the town term, or null when empty
-        $currentTown = $current?->getName();
-        $currentProvince = $current?->get('parent')->entity?->getName();
-
-        if ($province === $currentProvince && $town === $currentTown) {
-            return;
-        }
-
-        // Check if the province or town are empty. If they are, we can't proceed.
-        if ($province === '' || $town === '') {
-            $this->messenger->addWarning('Location information could not be determined for ' . $media->label());
-            return;
-        }
-
-        // Set the new Location: province term, town term under it
-        // No $media->save() here: presave runs during the save, so setting the
-        // field is enough — Drupal stores it right after this hook.
-
-        $this->messenger->addStatus('Location set from: ' . $currentProvince . ':' . $currentTown . ' to: ' . $province . ':' . $town);
-
-        // 1. Find or create the root province term (parent = 0).
-        $provinceTid = $this->findOrCreateTerm($province, 0);
-
-        // 2. Find or create the town term under the province.
-        $townTid = $this->findOrCreateTerm($town, $provinceTid);
-
-        // 3. Assign the town term to the media entity's field_location.
-        $media->set(self::FIELD_NAME, ['target_id' => $townTid]);
+    // #region hasMoved() — is the GPS in the file different from the last save?
+    // getOriginal() = the photo as it is in the database now. Comparing with
+    // that, not with $media, works whichever hook runs first.
+    private function hasMoved(MediaInterface $media, array $gps): bool
+    {
+        $before = $media->getOriginal()?->get(self::GPS_FIELD)->first();
+        return !$before || !$this->sameSpot($before, $gps);
     }
 
-    // findOrCreateTerm() — look up a Regio term by name + parent, create it when missing
-    // Name AND parent together, so Hengelo (Overijssel) and Hengelo (Gelderland)
-    // stay two separate terms. Returns the term ID.
+    // Was Location changed by hand on the form? Then it is looked up again: the
+    // place always follows the photo's GPS, never a manual edit.
+    private function placeEdited(MediaInterface $media): bool
+    {
+        // != and not !==: the form gives the ID as text, the database may give a number.
+        return $media->get(self::FIELD_NAME)->target_id
+            != $media->getOriginal()?->get(self::FIELD_NAME)->target_id;
+    }
 
-    private function findOrCreateTerm(string $name, int $parentId): int
+    // Floats are compared with a tolerance (about 1 cm), never with ===: tiny
+    // rounding differences would otherwise count as a change on every save.
+    private function sameSpot(object $item, array $gps): bool
+    {
+        return abs((float) $item->lat - $gps['lat']) < 1e-7 && abs((float) $item->lon - $gps['lon']) < 1e-7;
+    }
+    // #endregion
+
+    // findOrCreateTerm() — look up a term by name + parent, create it when missing
+    // Name AND parent together, so Hengelo (Overijssel) and Hengelo (Gelderland)
+    // stay two separate terms. In Regio, unless another list is given. Returns the term ID.
+
+    private function findOrCreateTerm(string $name, int $parentId, string $vocabulary = self::VOCABULARY): int
     {
         //$this->entityTypeManager is the service you injected in the constructor.
         //It knows every entity type on the site, the list you put in section 1 of your 16n note: media, file, taxonomy_term, node and so on.
@@ -159,7 +228,7 @@ class LandschapoostMediaHooks
         // Check if a term with this exact name and parent already exists in the vocabulary.
         // searches for terms with these values, returns an array keyed by ID
         $existing = $storage->loadByProperties([
-            'vid' => self::VOCABULARY,
+            'vid' => $vocabulary,
             'name' => $name,
             'parent' => $parentId,
         ]);
@@ -173,7 +242,7 @@ class LandschapoostMediaHooks
         // Create it
         // Create and save the new term if it does not exist.
         $term = $storage->create([
-            'vid' => self::VOCABULARY,
+            'vid' => $vocabulary,
             'name' => $name,
             'parent' => [$parentId],
         ]);
@@ -211,12 +280,9 @@ class LandschapoostMediaHooks
             return; // fillLocation() already warns about this
         }
 
-        // Read EXIF GPS — none in the file: empty the field
-        // 'GPS' = only read when the file has a GPS section; true = return it as
-        // sub-arrays per section, so the values are under $exif['GPS'][...].
-        $exif = @exif_read_data($path, 'GPS', true);
-        if (empty($exif['GPS']['GPSLatitude']) || empty($exif['GPS']['GPSLongitude'])) {
-            // No GPS in the file: Lightroom wins, so remove any old coordinates.
+        // No GPS in the file: Lightroom wins, so remove any old coordinates.
+        $gps = $this->readGps($path);
+        if ($gps === null) {
             if (!$media->get(self::GPS_FIELD)->isEmpty()) {
                 $media->set(self::GPS_FIELD, NULL);
                 $this->messenger->addStatus('GPS removed for ' . $media->label());
@@ -224,24 +290,33 @@ class LandschapoostMediaHooks
             return;
         }
 
-        // Convert to decimal degrees
-        $lat = $this->gpsToDecimal($exif['GPS']['GPSLatitude'], $exif['GPS']['GPSLatitudeRef'] ?? 'N');
-        $lon = $this->gpsToDecimal($exif['GPS']['GPSLongitude'], $exif['GPS']['GPSLongitudeRef'] ?? 'E');
-
-        // Unchanged? Stop — otherwise store as WKT POINT
-        // Floats are compared with a tolerance, never with ===: tiny rounding
-        // differences would otherwise count as a change on every save.
-
-        // Only touch the field if the coordinates actually moved (~1 cm tolerance).
+        // Only touch the field if the coordinates actually moved.
         $item = $media->get(self::GPS_FIELD)->first();
-        if ($item && abs((float) $item->lat - $lat) < 1e-7 && abs((float) $item->lon - $lon) < 1e-7) {
+        if ($item && $this->sameSpot($item, $gps)) {
             return;
         }
 
-        // WKT: longitude first.
+        // Stored as WKT POINT, longitude first.
         // %F always writes a dot as decimal separator, whatever the locale.
-        $media->set(self::GPS_FIELD, sprintf('POINT(%.7F %.7F)', $lon, $lat));
+        $media->set(self::GPS_FIELD, sprintf('POINT(%.7F %.7F)', $gps['lon'], $gps['lat']));
     }
+
+    // #region readGps() — the EXIF GPS as decimal degrees, or null when the file has none
+    // Used by fillLocation() and fillGps().
+    // 'GPS' = only read when the file has a GPS section; true = sub-arrays per
+    // section, so the values are under $exif['GPS'][...].
+    private function readGps(string $path): ?array
+    {
+        $exif = @exif_read_data($path, 'GPS', true);
+        if (empty($exif['GPS']['GPSLatitude']) || empty($exif['GPS']['GPSLongitude'])) {
+            return null;
+        }
+        return [
+            'lat' => $this->gpsToDecimal($exif['GPS']['GPSLatitude'], $exif['GPS']['GPSLatitudeRef'] ?? 'N'),
+            'lon' => $this->gpsToDecimal($exif['GPS']['GPSLongitude'], $exif['GPS']['GPSLongitudeRef'] ?? 'E'),
+        ];
+    }
+    // #endregion
     
     // gpsToDecimal() — EXIF degrees/minutes/seconds → one decimal number
     // EXIF stores each part as a fraction string, e.g. ['52/1', '21/1', '3012/100'].

@@ -17,3 +17,9 @@ services:
     arguments: ["@landschapoost_media.subject_tree", "@entity_type.manager"]
     tags:
       - { name: breadcrumb_builder, priority: 100 }
+  # The plaats and gemeente for a GPS location, from the Kadaster (document 18, 9.7).
+  landschapoost_media.kadaster_place_finder:
+    class: Drupal\landschapoost_media\KadasterPlaceFinder
+    arguments: ["@http_client"]
+  # Alias by class name, so the hooks can ask for it by type.
+  Drupal\landschapoost_media\KadasterPlaceFinder: "@landschapoost_media.kadaster_place_finder"

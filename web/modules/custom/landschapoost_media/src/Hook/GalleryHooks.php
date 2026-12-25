@@ -184,8 +184,10 @@ final class GalleryHooks
         return [
             'title'    => $this->text($media, 'field_title'),
             'subtitle' => $this->text($media, 'field_caption'),
-            // 'Kasteel Warmelo · Diepenheim, Overijssel' — either half may be missing.
-            'place'    => self::join([$this->text($media, 'field_sublocation'), $this->place($media)]),
+            // 'Diepenheim, Overijssel'. Nabij (field_sublocation) is left out on
+            // purpose: the nearest road says too precisely where a photo was taken
+            // (privacy, decided 25 December 2026).
+            'place'    => $this->place($media),
             // Authored on = the shot time (set by the import); same format as the Media list.
             'shot'     => $this->dateFormatter->format($media->getCreatedTime(), 'custom', 'd-m-Y H:i'),
             // '1/500 s · f/8 · ISO 800 · 200 mm' — only the values the photo has.

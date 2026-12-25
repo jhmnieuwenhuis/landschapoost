@@ -1,0 +1,21 @@
+uuid: 57f2b436-e05e-47c2-8f19-dbf0d47d2c20
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_location_source
+    - media.type.image
+  module:
+    - options
+id: media.image.field_location_source
+field_name: field_location_source
+entity_type: media
+bundle: image
+label: 'Location source'
+description: 'Where the place comes from. Filled by the import, never by hand.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

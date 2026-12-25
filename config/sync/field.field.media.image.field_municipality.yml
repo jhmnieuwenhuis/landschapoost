@@ -1,0 +1,24 @@
+uuid: 22cf5458-02d3-4f81-9da1-e95dd180ebdb
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_municipality
+    - media.type.image
+    - taxonomy.vocabulary.municipality
+id: media.image.field_municipality
+field_name: field_municipality
+entity_type: media
+bundle: image
+label: Gemeente
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      municipality: municipality
+field_type: entity_reference

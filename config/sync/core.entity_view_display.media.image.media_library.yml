@@ -12,7 +12,9 @@ dependencies:
     - field.field.media.image.field_gps
     - field.field.media.image.field_iso
     - field.field.media.image.field_location
+    - field.field.media.image.field_location_source
     - field.field.media.image.field_media_image
+    - field.field.media.image.field_municipality
     - field.field.media.image.field_sublocation
     - field.field.media.image.field_title
     - image.style.medium
@@ -45,7 +47,9 @@ hidden:
   field_gps: true
   field_iso: true
   field_location: true
+  field_location_source: true
   field_media_image: true
+  field_municipality: true
   field_sublocation: true
   field_title: true
   langcode: true
