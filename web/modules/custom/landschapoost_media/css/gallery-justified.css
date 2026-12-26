@@ -17,6 +17,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  /* A row that doesn't fill the width is centred, not left-aligned
+     (decided 26 December 2026). Normally every row fills the width, so this
+     only shows for a portrait alone in a row — on a phone: CSS gives a lone
+     item with a growth factor below 1 (portrait: 0.67) only that fraction of
+     the free space, so it stops at about 80 % of the width. */
+  justify-content: center;
   /* The gallery's own width can be measured in cqw (1cqw = 1 % of it),
      for the row heights on phones and tablets below. */
   container-type: inline-size;
@@ -61,6 +67,13 @@
 @media (max-width: 600px) {
   .lo-justified {
     --row-height: calc(100cqw / 1.55);
+  }
+
+  /* One photo per row: no filler for the last row, so the last photo looks
+     like all the others — a landscape photo full width, a portrait one
+     centred at about 80 % (26 December 2026). */
+  .lo-justified .view-content::after {
+    content: none;
   }
 }
 
