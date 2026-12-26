@@ -11,7 +11,9 @@ dependencies:
     - field.field.node.information.field_subtitle
     - node.type.information
   module:
+    - media_library
     - path
+    - text
 id: node.information.default
 targetEntityType: node
 bundle: information
@@ -21,7 +23,11 @@ content:
     type: text_textarea_with_summary
     weight: 7
     region: content
-    settings: {  }
+    settings:
+      rows: '9'
+      summary_rows: '3'
+      placeholder: ''
+      show_summary: false
     third_party_settings: {  }
   created:
     type: datetime_timestamp
@@ -33,22 +39,31 @@ content:
     type: media_library_widget
     weight: 8
     region: content
-    settings: {  }
+    settings:
+      media_types: {  }
     third_party_settings: {  }
   field_info_subject:
     type: entity_reference_autocomplete
     weight: 5
     region: content
-    settings: {  }
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
     third_party_settings: {  }
   field_photo_collection:
     type: entity_reference_autocomplete
     weight: 9
     region: content
-    settings: {  }
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
     third_party_settings: {  }
   field_place:
-    type: entity_reference_autocomplete
+    type: options_select
     weight: 10
     region: content
     settings: {  }
@@ -57,7 +72,9 @@ content:
     type: string_textfield
     weight: 6
     region: content
-    settings: {  }
+    settings:
+      size: 60
+      placeholder: ''
     third_party_settings: {  }
   langcode:
     type: language_select
