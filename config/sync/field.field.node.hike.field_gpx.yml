@@ -1,0 +1,27 @@
+uuid: 847a6060-88c3-45ea-bf5c-84301f2eedde
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_gpx
+    - node.type.hike
+  module:
+    - file
+id: node.hike.field_gpx
+field_name: field_gpx
+entity_type: node
+bundle: hike
+label: GPX-bestand
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: wandelingen/gpx
+  file_extensions: gpx
+  max_filesize: ''
+  description_field: false
+field_type: file

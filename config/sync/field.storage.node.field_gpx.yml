@@ -1,0 +1,23 @@
+uuid: 9575507b-f870-459c-a2a7-8a2da8454056
+langcode: nl
+status: true
+dependencies:
+  module:
+    - file
+    - node
+id: node.field_gpx
+field_name: field_gpx
+entity_type: node
+type: file
+settings:
+  target_type: file
+  display_field: false
+  display_default: false
+  uri_scheme: public
+module: file
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

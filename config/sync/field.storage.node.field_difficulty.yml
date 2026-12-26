@@ -1,0 +1,30 @@
+uuid: 0f9df7e0-8d9b-4d04-947d-6e21e0962d24
+langcode: nl
+status: true
+dependencies:
+  module:
+    - node
+    - options
+id: node.field_difficulty
+field_name: field_difficulty
+entity_type: node
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: easy
+      label: Makkelijk
+    -
+      value: moderate
+      label: Gemiddeld
+    -
+      value: challenging
+      label: Uitdagend
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

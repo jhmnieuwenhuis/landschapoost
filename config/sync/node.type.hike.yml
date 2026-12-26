@@ -1,0 +1,11 @@
+uuid: 81a8c4bd-c22b-4fc6-afc0-120bf26a973e
+langcode: nl
+status: true
+dependencies: {  }
+name: Hike
+type: hike
+description: 'Een wandeling: startplaats + datum + ondertitel (document 17, 1.2).'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

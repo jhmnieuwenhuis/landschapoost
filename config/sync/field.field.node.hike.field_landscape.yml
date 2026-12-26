@@ -1,0 +1,25 @@
+uuid: ffdfd0ee-5c5a-4019-8c55-f70f12ba839a
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_landscape
+    - node.type.hike
+    - taxonomy.vocabulary.landscape
+id: node.hike.field_landscape
+field_name: field_landscape
+entity_type: node
+bundle: hike
+label: Landschap
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      landscape: landscape
+    auto_create: false
+field_type: entity_reference

@@ -1,0 +1,9 @@
+uuid: 7679b5d7-72be-47e7-8929-6fc2400aa123
+langcode: nl
+status: true
+dependencies: {  }
+name: Landschap
+vid: landscape
+description: 'Door welk landschap een wandeling gaat: Water, Bos, Heide (document 17, 1.3).'
+weight: 0
+new_revision: false

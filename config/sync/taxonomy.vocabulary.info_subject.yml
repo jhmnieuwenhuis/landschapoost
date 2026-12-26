@@ -1,0 +1,9 @@
+uuid: 7d428ef1-f073-4b3d-82a9-e2ea6dd89a9b
+langcode: nl
+status: true
+dependencies: {  }
+name: Onderwerp
+vid: info_subject
+description: 'Het onderwerp van een informatiebericht, bv. Kasteel Warmelo (document 17, 1.2.1).'
+weight: 0
+new_revision: false

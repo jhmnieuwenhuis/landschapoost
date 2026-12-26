@@ -1,0 +1,21 @@
+uuid: 41c50882-5672-4bf6-820e-8a3b92bb5b2d
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_route_type
+    - node.type.hike
+  module:
+    - options
+id: node.hike.field_route_type
+field_name: field_route_type
+entity_type: node
+bundle: hike
+label: 'Soort route'
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

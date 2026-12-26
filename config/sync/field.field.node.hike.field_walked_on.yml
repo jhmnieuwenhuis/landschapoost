@@ -1,0 +1,21 @@
+uuid: e8f49152-aafe-433c-ae39-a0f9798da9d3
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_walked_on
+    - node.type.hike
+  module:
+    - datetime
+id: node.hike.field_walked_on
+field_name: field_walked_on
+entity_type: node
+bundle: hike
+label: 'Laatst gelopen'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

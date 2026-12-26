@@ -1,0 +1,30 @@
+uuid: 26f79617-ad77-4559-8c1a-59401317e36c
+langcode: nl
+status: true
+dependencies:
+  module:
+    - node
+    - options
+id: node.field_footwear
+field_name: field_footwear
+entity_type: node
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: low
+      label: 'Lage wandelschoenen'
+    -
+      value: high_waterproof
+      label: 'Hoge waterdichte wandelschoenen'
+    -
+      value: boots
+      label: Laarzen
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

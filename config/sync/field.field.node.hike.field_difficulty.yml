@@ -1,0 +1,21 @@
+uuid: 88834018-52a1-44bb-8dab-3592323bf39b
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_difficulty
+    - node.type.hike
+  module:
+    - options
+id: node.hike.field_difficulty
+field_name: field_difficulty
+entity_type: node
+bundle: hike
+label: Moeilijkheid
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

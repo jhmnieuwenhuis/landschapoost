@@ -1,0 +1,11 @@
+uuid: 45d2be90-ebaa-43b7-81e0-392896287d62
+langcode: nl
+status: true
+dependencies: {  }
+name: Information
+type: information
+description: 'Een informatiebericht over één onderwerp (document 17, 1.2.1).'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

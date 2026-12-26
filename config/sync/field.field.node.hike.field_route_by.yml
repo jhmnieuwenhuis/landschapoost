@@ -1,0 +1,19 @@
+uuid: 3c52a0f6-8854-4af0-9565-e09b519bcbc5
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_route_by
+    - node.type.hike
+id: node.hike.field_route_by
+field_name: field_route_by
+entity_type: node
+bundle: hike
+label: 'Route van'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

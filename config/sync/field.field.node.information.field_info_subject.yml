@@ -1,0 +1,25 @@
+uuid: 913bb19e-47f9-481d-8bff-c689356f7805
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_info_subject
+    - node.type.information
+    - taxonomy.vocabulary.info_subject
+id: node.information.field_info_subject
+field_name: field_info_subject
+entity_type: node
+bundle: information
+label: Onderwerp
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      info_subject: info_subject
+    auto_create: false
+field_type: entity_reference

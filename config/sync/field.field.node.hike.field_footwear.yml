@@ -1,0 +1,21 @@
+uuid: cce9e00a-ead1-46ad-8471-bcc7a5cace32
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_footwear
+    - node.type.hike
+  module:
+    - options
+id: node.hike.field_footwear
+field_name: field_footwear
+entity_type: node
+bundle: hike
+label: 'Aanbevolen schoeisel (minimaal)'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

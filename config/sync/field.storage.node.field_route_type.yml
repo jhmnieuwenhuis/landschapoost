@@ -1,0 +1,30 @@
+uuid: e59e5c92-e971-4226-9d01-beb49013017e
+langcode: nl
+status: true
+dependencies:
+  module:
+    - node
+    - options
+id: node.field_route_type
+field_name: field_route_type
+entity_type: node
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: loop
+      label: Rondwandeling
+    -
+      value: out_and_back
+      label: 'Heen en terug'
+    -
+      value: point_to_point
+      label: 'Van A naar B'
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

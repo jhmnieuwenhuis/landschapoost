@@ -1,0 +1,19 @@
+uuid: 6bdf2d8c-741e-45ec-87c5-7cbfc3500f18
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obstacles
+    - node.type.hike
+id: node.hike.field_obstacles
+field_name: field_obstacles
+entity_type: node
+bundle: hike
+label: Obstakels
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

@@ -1,0 +1,25 @@
+uuid: 159acf89-e043-4f10-9f33-ebf20bdec2d5
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_start_location
+    - node.type.hike
+    - taxonomy.vocabulary.region
+id: node.hike.field_start_location
+field_name: field_start_location
+entity_type: node
+bundle: hike
+label: Startplaats
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      region: region
+    auto_create: false
+field_type: entity_reference

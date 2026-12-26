@@ -1,0 +1,19 @@
+uuid: 957c8bf7-10b7-4c04-8e04-e0947a8c6453
+langcode: nl
+status: true
+dependencies:
+  module:
+    - link
+    - node
+id: node.field_komoot
+field_name: field_komoot
+entity_type: node
+type: link
+settings: {  }
+module: link
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false
