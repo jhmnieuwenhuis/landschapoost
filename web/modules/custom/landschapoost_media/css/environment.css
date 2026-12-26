@@ -1,0 +1,16 @@
+/* The environment label at the top of the Navigation sidebar
+   (DEV / STAGING / PROD — src/Hook/EnvironmentHooks.php, 26 December 2026).
+   The colour comes from settings.local.php via --lo-environment-color. */
+.lo-environment {
+  margin: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px;
+  background: var(--lo-environment-color, #555555);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;            /* collapsed sidebar: the start of the word stays visible */
+}

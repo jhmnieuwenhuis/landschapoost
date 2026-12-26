@@ -32,3 +32,10 @@ subject_tiles:
     component:
       css/subject-tiles.css: {}
 # #endregion
+# #region environment — the DEV / STAGING / PROD label in the Navigation sidebar (26 December 2026)
+# Attached by src/Hook/EnvironmentHooks.php.
+environment:
+  css:
+    theme:
+      css/environment.css: {}
+# #endregion
