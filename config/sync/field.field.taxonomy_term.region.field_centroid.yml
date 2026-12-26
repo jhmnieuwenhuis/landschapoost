@@ -1,0 +1,21 @@
+uuid: 27e02f68-f43c-407c-a602-05910f76c6de
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_centroid
+    - taxonomy.vocabulary.region
+  module:
+    - geofield
+id: taxonomy_term.region.field_centroid
+field_name: field_centroid
+entity_type: taxonomy_term
+bundle: region
+label: Middelpunt
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: geofield

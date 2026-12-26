@@ -1,0 +1,33 @@
+uuid: 36fb4e34-0a21-463b-8ebb-9d492cff8e0d
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.taxonomy_term.region.field_centroid
+    - taxonomy.vocabulary.region
+  module:
+    - geofield
+    - text
+id: taxonomy_term.region.default
+targetEntityType: taxonomy_term
+bundle: region
+mode: default
+content:
+  description:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_centroid:
+    type: geofield_default
+    label: above
+    settings:
+      output_format: wkt
+      output_escape: true
+    third_party_settings: {  }
+    weight: 1
+    region: content
+hidden:
+  langcode: true

@@ -10,6 +10,8 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\landschapoost_media\KadasterPlaceFinder;
 use Drupal\landschapoost_media\PhotoMetadataReader;
+use Drupal\landschapoost_media\PlaceCentres;
+use Drupal\taxonomy\TermInterface;
 
 use Drupal\file\FileInterface;
 use Drupal\media\MediaInterface;
@@ -53,6 +55,7 @@ class LandschapoostMediaHooks
         private readonly MessengerInterface $messenger,
         private readonly PhotoMetadataReader $metadataReader,   // photo details (part 9, step 3)
         private readonly KadasterPlaceFinder $placeFinder,      // plaats and gemeente from GPS (part 9, step 7)
+        private readonly PlaceCentres $placeCentres,            // the plaats's centre for the map (part 10)
     ) {}
     
     // #region fillLocation() — the place: Kadaster first, then Lightroom, otherwise none
@@ -164,6 +167,23 @@ class LandschapoostMediaHooks
             ? null
             : ['target_id' => $this->findOrCreateTerm($municipality, 0, self::MUNICIPALITY_VOCABULARY)]);
         $media->set(self::SOURCE_FIELD, $source);
+
+        // #region The plaats's centre for the map (document 18, part 10)
+        // Looked up once: the first time a photo gets a plaats that has no centre
+        // yet. After that fill() answers PRESENT without asking the Kadaster.
+        $term = $media->get(self::FIELD_NAME)->entity;
+        if ($term instanceof TermInterface) {
+            try {
+                if ($this->placeCentres->fill($term, $municipality) === PlaceCentres::FILLED) {
+                    $this->messenger->addStatus('Centre stored for ' . $term->getName());
+                }
+            } catch (\RuntimeException $e) {
+                // Not a reason to stop the save: the photo is fine, only the map
+                // waits. `drush landschapoost:centres` fills it later.
+                $this->messenger->addWarning('No centre for ' . $term->getName() . ' yet: ' . $e->getMessage());
+            }
+        }
+        // #endregion
     }
     // #endregion
 

@@ -29,3 +29,9 @@ services:
     arguments: ["@http_client"]
   # Alias by class name, so the hooks can ask for it by type.
   Drupal\landschapoost_media\KadasterPlaceFinder: "@landschapoost_media.kadaster_place_finder"
+  # The centre point of a plaats in Regio, for the map (document 18, part 10).
+  landschapoost_media.place_centres:
+    class: Drupal\landschapoost_media\PlaceCentres
+    arguments: ["@landschapoost_media.kadaster_place_finder"]
+  # Alias by class name, so the hooks and the Drush command can ask for it by type.
+  Drupal\landschapoost_media\PlaceCentres: "@landschapoost_media.place_centres"
