@@ -201,6 +201,13 @@ final class SubjectTree
         return (bool) $this->photoQuery($collection)->count()->execute();
     }
 
+    // photoCount(): how many — the number in a map marker's popup
+    // (document 18, part 10). The same photos as the plaats page shows.
+    public function photoCount(TermInterface $collection): int
+    {
+        return (int) $this->photoQuery($collection)->count()->execute();
+    }
+
     // The published Image photos in a collection, as visitors may see them.
     // Also for a plaats from Regio (document 18, 9.7): then the photos taken
     // there, but only those under Onderwerpen — photos that are only in

@@ -178,6 +178,8 @@ final class SubjectController extends ControllerBase
     public function region(): array
     {
         $build = ['#cache' => $this->cacheTags()];
+        // The map first, above the tiles (document 18, part 10).
+        $build['map'] = $this->regionMap();
         foreach ($this->regionPlaces->byProvince() as $province => $places) {
             $tiles = [];
             foreach ($places as $slug => $place) {
@@ -193,6 +195,48 @@ final class SubjectController extends ControllerBase
             ];
         }
         return $build;
+    }
+    // #endregion
+
+    // #region regionMap() — the map on /fotos/regio: one marker per plaats
+    // Decided 25–26 December 2026: one marker per plaats at its centre point
+    // (field_centroid, from the Kadaster), never a photo's own coordinates;
+    // pastel background and gemeente lines from the Kadaster. The script
+    // (js/region-map.js) gets the markers through drupalSettings.
+    // No plaats with a centre yet: no map at all.
+    private function regionMap(): array
+    {
+        $markers = [];
+        foreach ($this->regionPlaces->places() as $slug => $place) {
+            $centre = $place->hasField('field_centroid') ? $place->get('field_centroid')->first() : NULL;
+            if ($centre === NULL || $centre->lat === NULL || $centre->lon === NULL) {
+                continue;                          // landschapoost:centres fills it
+            }
+            $markers[] = [
+                'name' => $place->getName(),
+                'url' => Url::fromRoute('landschapoost_media.place', ['place' => $slug])->toString(),
+                'count' => $this->tree->photoCount($place),
+                'lat' => (float) $centre->lat,
+                'lon' => (float) $centre->lon,
+            ];
+        }
+        if ($markers === []) {
+            return [];
+        }
+
+        return [
+            '#type' => 'html_tag',
+            '#tag' => 'div',
+            '#attributes' => [
+                'class' => ['lo-region-map'],
+                'role' => 'region',
+                'aria-label' => (string) $this->t("Kaart met de plaatsen waar de foto's zijn gemaakt"),
+            ],
+            '#attached' => [
+                'library' => ['landschapoost_media/region_map'],
+                'drupalSettings' => ['landschapoostRegionMap' => ['markers' => $markers]],
+            ],
+        ];
     }
     // #endregion
 
@@ -255,10 +299,10 @@ final class SubjectController extends ControllerBase
             $terms,
         ));
         $unused = array_filter($covers, static fn(MediaInterface $cover): bool =>
-            !in_array((int) $cover->id(), $used, TRUE));
+        !in_array((int) $cover->id(), $used, TRUE));
         $covers = $unused ?: $covers;
         usort($covers, static fn(MediaInterface $a, MediaInterface $b): int =>
-            $b->getCreatedTime() <=> $a->getCreatedTime());   // newest first
+        $b->getCreatedTime() <=> $a->getCreatedTime());   // newest first
         return $covers[0] ?? NULL;
     }
 

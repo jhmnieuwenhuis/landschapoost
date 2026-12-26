@@ -39,3 +39,36 @@ environment:
     theme:
       css/environment.css: {}
 # #endregion
+
+# #region leaflet — the map library for /fotos/regio (document 18, part 10)
+# Stored in the module like PhotoSwipe (assets/leaflet/, with its licence): no
+# outside address on the page, so no visitor data goes to a CDN. Version 1.9.4,
+# the stable one (2.0 was still beta on 26 December 2026). Loaded through
+# region_map below, which names it as a dependency.
+leaflet:
+  version: 1.9.4
+  license:
+    name: BSD-2-Clause
+    url: https://github.com/Leaflet/Leaflet/blob/main/LICENSE
+    gpl-compatible: true
+  css:
+    component:
+      assets/leaflet/leaflet.css: { minified: true }
+  js:
+    assets/leaflet/leaflet.js: { minified: true }
+# #endregion
+
+# #region region_map — the map on /fotos/regio (document 18, part 10)
+# Attached by SubjectController::regionMap(), only when a plaats has a centre.
+region_map:
+  css:
+    component:
+      css/region-map.css: {}
+  js:
+    js/region-map.js: {}
+  dependencies:
+    - landschapoost_media/leaflet # the global L
+    - core/drupal # Drupal.behaviors, Drupal.checkPlain
+    - core/drupalSettings # the markers from the controller
+    - core/once # build the map once per element
+# #endregion

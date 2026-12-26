@@ -56,7 +56,7 @@ final class PlaceCentreCommands extends DrushCommands
                 $result = 'error: ' . $e->getMessage();
             }
             $count[$result] = ($count[$result] ?? 0) + 1;
-            $this->io()->writeln(str_pad($this->regionPlaces->title($place), 40) . ($dryRun && $result === PlaceCentres::FILLED ? 'would be filled' : $result));
+            $this->io()->writeln(mb_str_pad($this->regionPlaces->title($place), 40) . ($dryRun && $result === PlaceCentres::FILLED ? 'would be filled' : $result));
         }
 
         // Summary, e.g. "11 filled, 1 present".
