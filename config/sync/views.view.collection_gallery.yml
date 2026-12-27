@@ -251,6 +251,28 @@ display:
         - url.query_args
         - user.permissions
       tags: {  }
+  page_photos:
+    id: page_photos
+    display_title: 'Wandeling en informatie (eerste 8)'
+    display_plugin: embed
+    position: 3
+    display_options:
+      pager:
+        type: some
+        options:
+          offset: 0
+          items_per_page: 8
+      defaults:
+        pager: false
+      display_extenders: {  }
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - url
+        - user.permissions
+      tags: {  }
   place:
     id: place
     display_title: 'Plaats (Regio)'
