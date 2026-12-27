@@ -1,14 +1,16 @@
 /**
  * @file
- * The map on /fotos/regio: one marker per plaats (document 18, part 10).
+ * The map on /fotos/regio and on /wandelingen: one marker per plaats
+ * (document 18, part 10 and part 11, piece 5c).
  *
  * Decided 25–26 December 2026:
  * - background: the Kadaster's BRT Achtergrondkaart, pastel;
  * - gemeente boundaries as soft lines on top (Kadaster, Bestuurlijke Gebieden);
  * - one marker per plaats at its centre point — never a photo's own spot.
  *
- * The markers come from SubjectController::regionMap() through drupalSettings:
- * [{name, url, count, lat, lon}, …]. Leaflet (1.9.4, in assets/leaflet) gives
+ * The markers come from SubjectController::regionMap() or OverviewHooks::map()
+ * through drupalSettings: [{name, url, count, lat, lon}, …]; for hikes with a
+ * label ('3 wandelingen') instead of a number of photos. Leaflet (1.9.4, in assets/leaflet) gives
  * the global L.
  */
 (function (Drupal, once) {
@@ -56,7 +58,9 @@
         // #region One marker per plaats, with a popup: name, number, link
         const points = [];
         markers.forEach((marker) => {
-          const count = Drupal.formatPlural(marker.count, '1 foto', "@count foto's");
+          const count = marker.label
+            ? Drupal.checkPlain(marker.label)
+            : Drupal.formatPlural(marker.count, '1 foto', "@count foto's");
           const popup = '<a href="' + Drupal.checkPlain(marker.url) + '">'
             + Drupal.checkPlain(marker.name) + '</a><br>' + count;
           L.circleMarker([marker.lat, marker.lon], MARKER)
