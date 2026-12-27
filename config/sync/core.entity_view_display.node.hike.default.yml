@@ -11,6 +11,7 @@ dependencies:
     - field.field.node.hike.field_featured_image
     - field.field.node.hike.field_footwear
     - field.field.node.hike.field_gpx
+    - field.field.node.hike.field_hidden_links
     - field.field.node.hike.field_komoot
     - field.field.node.hike.field_landscape
     - field.field.node.hike.field_obstacles
@@ -18,6 +19,7 @@ dependencies:
     - field.field.node.hike.field_pdf
     - field.field.node.hike.field_photo_collection
     - field.field.node.hike.field_public_transport
+    - field.field.node.hike.field_related_information
     - field.field.node.hike.field_remarks
     - field.field.node.hike.field_route_by
     - field.field.node.hike.field_route_points
@@ -49,6 +51,7 @@ hidden:
   field_featured_image: true
   field_footwear: true
   field_gpx: true
+  field_hidden_links: true
   field_komoot: true
   field_landscape: true
   field_obstacles: true
@@ -56,6 +59,7 @@ hidden:
   field_pdf: true
   field_photo_collection: true
   field_public_transport: true
+  field_related_information: true
   field_remarks: true
   field_route_by: true
   field_route_points: true

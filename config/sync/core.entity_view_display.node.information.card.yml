@@ -6,9 +6,11 @@ dependencies:
     - core.entity_view_mode.node.card
     - field.field.node.information.body
     - field.field.node.information.field_featured_image
+    - field.field.node.information.field_hidden_links
     - field.field.node.information.field_info_subject
     - field.field.node.information.field_photo_collection
     - field.field.node.information.field_place
+    - field.field.node.information.field_related_hikes
     - field.field.node.information.field_sources
     - field.field.node.information.field_subtitle
     - node.type.information
@@ -22,9 +24,11 @@ content: {  }
 hidden:
   body: true
   field_featured_image: true
+  field_hidden_links: true
   field_info_subject: true
   field_photo_collection: true
   field_place: true
+  field_related_hikes: true
   field_sources: true
   field_subtitle: true
   langcode: true

@@ -1,0 +1,28 @@
+uuid: f5d2d586-123d-4f70-8c8d-9edcf3e8cb2f
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_related_information
+    - node.type.hike
+    - node.type.information
+id: node.hike.field_related_information
+field_name: field_related_information
+entity_type: node
+bundle: hike
+label: 'Informatie onderweg'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      information: information
+    sort:
+      field: title
+      direction: ASC
+    auto_create: false
+field_type: entity_reference

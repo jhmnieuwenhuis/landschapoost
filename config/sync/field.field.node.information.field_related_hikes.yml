@@ -1,0 +1,28 @@
+uuid: cf55e880-f07b-4000-b2e2-86ba74351fa9
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_related_hikes
+    - node.type.hike
+    - node.type.information
+id: node.information.field_related_hikes
+field_name: field_related_hikes
+entity_type: node
+bundle: information
+label: Wandelingen
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      hike: hike
+    sort:
+      field: title
+      direction: ASC
+    auto_create: false
+field_type: entity_reference

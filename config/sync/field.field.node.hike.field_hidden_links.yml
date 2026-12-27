@@ -1,0 +1,26 @@
+uuid: 8ef8de30-9df6-48df-ac6b-103e64ad4659
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_hidden_links
+    - node.type.hike
+    - node.type.information
+id: node.hike.field_hidden_links
+field_name: field_hidden_links
+entity_type: node
+bundle: hike
+label: 'Hidden automatic links'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      hike: hike
+      information: information
+    auto_create: false
+field_type: entity_reference
