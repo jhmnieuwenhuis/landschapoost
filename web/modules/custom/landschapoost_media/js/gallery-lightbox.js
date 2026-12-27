@@ -166,11 +166,12 @@ galleries.forEach((gallery) => {
 
 // #region download protection (document 18, 9.4, Downloading, item 4)
 // No right-click menu ("Save image as") and no dragging a photo to the desktop —
-// on the gallery photos and inside the lightbox (PhotoSwipe's element is .pswp).
+// on the gallery photos, the big photo of a hike or information post, and inside
+// the lightbox (PhotoSwipe's element is .pswp).
 // Elsewhere on the page right-click works as normal.
 ['contextmenu', 'dragstart'].forEach((type) => {
   document.addEventListener(type, (event) => {
-    if (event.target instanceof Element && event.target.closest(`${ITEM}, .pswp`)) {
+    if (event.target instanceof Element && event.target.closest(`${ITEM}, .lo-page__photo, .pswp`)) {
       event.preventDefault();
     }
   });

@@ -75,7 +75,7 @@
   }
 }
 
-/* Praktische info and the downloads, below the text at full width. */
+/* The photos, Praktische info and the downloads, below the text at full width. */
 .lo-page__section {
   margin-top: 2.5rem;
 }
@@ -85,6 +85,10 @@
   font-size: 1.5rem;
   line-height: 1.3;
   color: var(--lo-green);
+}
+
+.lo-page__all {
+  margin: 1rem 0 0;
 }
 
 .lo-page__practical {

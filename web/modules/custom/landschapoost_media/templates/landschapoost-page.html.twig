@@ -9,6 +9,7 @@
  * - page.created, page.changed: dates as text
  * - page.photo: src, srcset, width, height, alt — or NULL
  * - page.facts: list of label + value; empty for an information post
+ * - page.gallery: view (the first 8 photos), url (or NULL), count — or NULL
  * - page.practical: the same, for the table Praktische info
  * - page.links: list of label, url, size (or NULL), download (true/false)
  */
@@ -22,6 +23,8 @@
   <p class="lo-page__date">{{ page.created }}</p>
 
   {% if page.photo %}
+    {# Its script also blocks right-click and dragging on this photo. #}
+    {{ attach_library('landschapoost_media/photoswipe') }}
     {# sizes: how wide the photo is shown, so the browser can choose a copy. #}
     <img class="lo-page__photo"
       src="{{ page.photo.src }}"
@@ -45,6 +48,16 @@
       {{ content.body }}
     </div>
   </div>
+
+  {% if page.gallery %}
+    <section class="lo-page__section">
+      <h2>Foto's</h2>
+      {{ page.gallery.view }}
+      {% if page.gallery.url %}
+        <p class="lo-page__all"><a href="{{ page.gallery.url }}">Alle {{ page.gallery.count }} foto's{{ node.bundle == 'hike' ? ' van deze wandeling' }}</a></p>
+      {% endif %}
+    </section>
+  {% endif %}
 
   {% if page.practical %}
     <section class="lo-page__section">

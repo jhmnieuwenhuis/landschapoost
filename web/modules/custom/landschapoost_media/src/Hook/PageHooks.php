@@ -8,6 +8,7 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Url;
 use Drupal\file\FileInterface;
 use Drupal\image\ImageStyleInterface;
 use Drupal\link\LinkItemInterface;
@@ -27,6 +28,10 @@ final class PageHooks
     // The copies of the big photo; the browser picks (the same as the lightbox).
     // They only scale, never crop: the watermark stays (document 18, 9.4).
     private const PHOTO_STYLES = ['lightbox_1280', 'lightbox', 'lightbox_2560'];
+
+    // How many photos of the collection the page shows. The same number as the
+    // pager of the display "page_photos" in the View "Collectie galerij".
+    private const PHOTOS_SHOWN = 8;
 
     public function __construct(
         private readonly EntityTypeManagerInterface $entityTypeManager,
@@ -62,6 +67,7 @@ final class PageHooks
     //   facts     = [['label' => 'Afstand', 'value' => '8,5 km'], …]
     //   practical = [['label' => 'Parkeren', 'value' => 'Bij de kerk'], …]
     //   links     = [['label' => 'GPX-bestand', 'url' => '/sites/…', 'size' => '84 kB', 'download' => TRUE], …]
+    //   gallery   = ['view' => render array, 'url' => '/collectie/64', 'count' => 43], or NULL
     #[Hook('preprocess_node')]
     public function preprocessNode(array &$variables): void
     {
@@ -84,6 +90,7 @@ final class PageHooks
             'changed' => $this->dateFormatter->format((int) $node->getChangedTime(), 'custom', 'j F Y'),
             'photo' => $this->photo($node, $cache),
             'facts' => $isHike ? $this->facts($node, $cache) : [],
+            'gallery' => $this->gallery($node, $cache),
             'practical' => $isHike ? $this->practical($node) : [],
             'links' => $isHike ? $this->links($node, $cache) : [],
         ];
@@ -265,6 +272,50 @@ final class PageHooks
     {
         $value = trim((string) $node->get($field)->value);
         return $value === '' ? NULL : $value;
+    }
+    // #endregion
+
+    // #region gallery() — the first photos of the Lightroom collection
+    /**
+     * NULL without a collection, or when the collection has no photos.
+     *
+     * @return array{view: array, url: string|null, count: int}|null
+     */
+    private function gallery(NodeInterface $node, CacheableMetadata $cache): ?array
+    {
+        $collection = $node->get('field_photo_collection')->entity;
+        if (!$collection instanceof TermInterface) {
+            return NULL;
+        }
+        $cache->addCacheableDependency($collection);
+        // A photo added or removed by the import changes the number below.
+        $cache->addCacheTags(['media_list']);
+
+        $count = (int) $this->entityTypeManager->getStorage('media')->getQuery()
+            ->accessCheck(TRUE)
+            ->condition('bundle', 'image')
+            ->condition('status', 1)
+            ->condition('field_collections', $collection->id())
+            ->count()
+            ->execute();
+        if ($count === 0) {
+            return NULL;
+        }
+
+        return [
+            // The gallery of /collectie/<ID> with its lightbox, first 8 only.
+            'view' => [
+                '#type' => 'view',
+                '#name' => 'collection_gallery',
+                '#display_id' => 'page_photos',
+                '#arguments' => [$collection->id()],
+            ],
+            // No link when every photo is already on the page.
+            'url' => $count > self::PHOTOS_SHOWN
+                ? Url::fromRoute('view.collection_gallery.page_1', ['arg_0' => $collection->id()])->toString()
+                : NULL,
+            'count' => $count,
+        ];
     }
     // #endregion
 
