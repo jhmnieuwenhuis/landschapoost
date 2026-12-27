@@ -141,14 +141,10 @@ content:
       progress_indicator: throbber
     third_party_settings: {  }
   field_photo_collection:
-    type: entity_reference_autocomplete
+    type: options_select
     weight: 10
     region: content
-    settings:
-      match_operator: CONTAINS
-      match_limit: 10
-      size: 60
-      placeholder: ''
+    settings: {  }
     third_party_settings: {  }
   field_public_transport:
     type: string_textarea

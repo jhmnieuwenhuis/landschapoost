@@ -47,7 +47,59 @@ final class ContentKeyHooks
         // Startplaats (hike) and Plaats (information): a dropdown grouped by province.
         $this->groupByProvince($form, 'field_start_location');
         $this->groupByProvince($form, 'field_place');
+        // Fotocollectie: only the collections made for hikes and information posts.
+        $this->ownCollections($form, $node);
     }
+
+    // #region ownCollections() — Fotocollectie without the subject collections
+    // Decided 27 December 2026: nothing from Onderwerpen in this list (hundreds
+    // of photos of cows or mills say nothing about one hike), and not Site
+    // either (the pictures for the texts). The sets are found by name, never by
+    // ID: IDs differ per machine (document 17, Lightroom → Drupal image flow).
+    private const COLLECTION_SETS = [
+        'hike' => ['Wandelingen', 'Info'],           // the type's own set first
+        'information' => ['Info', 'Wandelingen'],
+    ];
+
+    private function ownCollections(array &$form, NodeInterface $node): void
+    {
+        $element = &$form['field_photo_collection']['widget'];
+        if (($element['#type'] ?? '') !== 'select') {
+            return;                       // another widget chosen in Manage form display: leave it
+        }
+
+        /** @var \Drupal\taxonomy\TermStorageInterface $terms */
+        $terms = $this->entityTypeManager->getStorage('taxonomy_term');
+        $groups = [];
+        foreach (self::COLLECTION_SETS[$node->bundle()] ?? [] as $set) {
+            $top = $terms->loadByProperties(['vid' => 'collection', 'name' => $set, 'parent' => 0]);
+            if ($top === []) {
+                continue;                 // nothing published under it yet
+            }
+            $below = $terms->loadTree('collection', (int) reset($top)->id());
+            // A set within the set has no photos of its own: only its collections.
+            $parents = array_merge([], ...array_map(static fn(object $term): array => $term->parents, $below));
+            foreach ($below as $term) {
+                if (!in_array($term->tid, $parents)) {
+                    $groups[$set][$term->tid] = $term->name;
+                }
+            }
+            if (isset($groups[$set])) {
+                asort($groups[$set], SORT_NATURAL | SORT_FLAG_CASE);
+            }
+        }
+
+        // A collection chosen before that isn't in the list: keep it, or saving
+        // the form for another reason would silently remove it.
+        $current = $node->get('field_photo_collection')->entity;
+        if ($current && !array_filter($groups, static fn(array $group): bool => isset($group[$current->id()]))) {
+            $groups['Current choice'] = [$current->id() => $current->label()];
+        }
+
+        $empty = isset($element['#options']['_none']) ? ['_none' => $element['#options']['_none']] : [];
+        $element['#options'] = $empty + $groups;
+    }
+    // #endregion
 
     // #region groupByProvince() — the plaatsen under their province, provinces not selectable
     // Decided 26 December 2026 (option a): a dropdown instead of the autocomplete
