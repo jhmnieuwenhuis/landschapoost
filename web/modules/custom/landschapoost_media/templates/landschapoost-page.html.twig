@@ -9,6 +9,8 @@
  * - page.created, page.changed: dates as text
  * - page.photo: src, srcset, width, height, alt — or NULL
  * - page.facts: list of label + value; empty for an information post
+ * - page.practical: the same, for the table Praktische info
+ * - page.links: list of label, url, size (or NULL), download (true/false)
  */
 #}
 {{ attach_library('landschapoost_media/content_page') }}
@@ -43,6 +45,28 @@
       {{ content.body }}
     </div>
   </div>
+
+  {% if page.practical %}
+    <section class="lo-page__section">
+      <h2>Praktische info</h2>
+      <dl class="lo-page__practical">
+        {% for row in page.practical %}
+          <div><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
+        {% endfor %}
+      </dl>
+    </section>
+  {% endif %}
+
+  {% if page.links %}
+    <section class="lo-page__section">
+      <h2>De route</h2>
+      <ul class="lo-page__links">
+        {% for link in page.links %}
+          <li><a href="{{ link.url }}"{{ link.download ? ' download' }}>{{ link.label }}</a>{% if link.size %} <span>({{ link.size }})</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
 
   <p class="lo-page__changed">Laatst bijgewerkt: {{ page.changed }}</p>
 </article>

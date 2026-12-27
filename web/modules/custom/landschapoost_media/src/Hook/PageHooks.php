@@ -10,6 +10,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\file\FileInterface;
 use Drupal\image\ImageStyleInterface;
+use Drupal\link\LinkItemInterface;
 use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
 use Drupal\taxonomy\TermInterface;
@@ -58,7 +59,9 @@ final class PageHooks
     // Adds one variable, page:
     //   created = '14 maart 2027'    changed = '20 maart 2027'
     //   photo   = ['src', 'srcset', 'width', 'height', 'alt'], or NULL
-    //   facts   = [['label' => 'Afstand', 'value' => '8,5 km'], …]
+    //   facts     = [['label' => 'Afstand', 'value' => '8,5 km'], …]
+    //   practical = [['label' => 'Parkeren', 'value' => 'Bij de kerk'], …]
+    //   links     = [['label' => 'GPX-bestand', 'url' => '/sites/…', 'size' => '84 kB', 'download' => TRUE], …]
     #[Hook('preprocess_node')]
     public function preprocessNode(array &$variables): void
     {
@@ -74,12 +77,15 @@ final class PageHooks
         // Collects what the page depends on: when a photo or a term changes,
         // Drupal throws the cached page away.
         $cache = CacheableMetadata::createFromRenderArray($variables);
+        $isHike = $node->bundle() === 'hike';   // an information post has no facts, info or links
 
         $variables['page'] = [
             'created' => $this->dateFormatter->format((int) $node->getCreatedTime(), 'custom', 'j F Y'),
             'changed' => $this->dateFormatter->format((int) $node->getChangedTime(), 'custom', 'j F Y'),
             'photo' => $this->photo($node, $cache),
-            'facts' => $node->bundle() === 'hike' ? $this->facts($node, $cache) : [],
+            'facts' => $isHike ? $this->facts($node, $cache) : [],
+            'practical' => $isHike ? $this->practical($node) : [],
+            'links' => $isHike ? $this->links($node, $cache) : [],
         ];
 
         $cache->applyTo($variables);
@@ -94,7 +100,7 @@ final class PageHooks
      */
     private function facts(NodeInterface $node, CacheableMetadata $cache): array
     {
-        $values = [
+        return $this->rows($node, [
             'field_distance' => $this->distance($node),
             'field_route_type' => $this->listLabel($node, 'field_route_type'),
             'field_difficulty' => $this->listLabel($node, 'field_difficulty'),
@@ -103,16 +109,93 @@ final class PageHooks
             'field_start_location' => $this->place($node, $cache),
             'field_walked_on' => $this->lastWalked($node),
             'field_route_by' => $this->text($node, 'field_route_by'),
-        ];
+        ]);
+    }
+    // #endregion
 
-        $facts = [];
+    // #region practical() — the table Praktische info
+    // A new row later = a new field, plus its name in this list.
+    private const PRACTICAL_FIELDS = [
+        'field_access',
+        'field_obstacles',
+        'field_best_time',
+        'field_public_transport',
+        'field_parking',
+        'field_remarks',
+    ];
+
+    /**
+     * The filled-in texts of Praktische info, in the order of the page.
+     *
+     * @return array<int, array{label: string, value: string}>
+     */
+    private function practical(NodeInterface $node): array
+    {
+        $values = [];
+        foreach (self::PRACTICAL_FIELDS as $field) {
+            $values[$field] = $this->text($node, $field);
+        }
+        return $this->rows($node, $values);
+    }
+    // #endregion
+
+    // #region rows() — field => value becomes label + value, empty ones left out
+    /**
+     * @param array<string, string|null> $values
+     *
+     * @return array<int, array{label: string, value: string}>
+     */
+    private function rows(NodeInterface $node, array $values): array
+    {
+        $rows = [];
         foreach ($values as $field => $value) {
             if ($value !== NULL) {
                 // The label comes from Manage fields: change it there, not here.
-                $facts[] = ['label' => (string) $node->getFieldDefinition($field)->getLabel(), 'value' => $value];
+                $rows[] = ['label' => (string) $node->getFieldDefinition($field)->getLabel(), 'value' => $value];
             }
         }
-        return $facts;
+        return $rows;
+    }
+    // #endregion
+
+    // #region links() — the GPX and PDF downloads and the route on Komoot
+    /**
+     * @return array<int, array{label: string, url: string, size: string|null, download: bool}>
+     */
+    private function links(NodeInterface $node, CacheableMetadata $cache): array
+    {
+        $links = [];
+        foreach (['field_gpx', 'field_pdf'] as $field) {
+            $file = $node->get($field)->entity;
+            if ($file instanceof FileInterface) {
+                $cache->addCacheableDependency($file);
+                $links[] = [
+                    'label' => (string) $node->getFieldDefinition($field)->getLabel(),
+                    'url' => $file->createFileUrl(),
+                    'size' => $this->fileSize((int) $file->getSize()),
+                    'download' => TRUE,
+                ];
+            }
+        }
+
+        $komoot = $node->get('field_komoot')->first();
+        if ($komoot instanceof LinkItemInterface && !$komoot->isEmpty()) {
+            $links[] = [
+                'label' => 'Route op Komoot',
+                'url' => $komoot->getUrl()->toString(),
+                'size' => NULL,
+                'download' => FALSE,
+            ];
+        }
+        return $links;
+    }
+
+    // 84211 → '84 kB'; 2400000 → '2,4 MB'.
+    private function fileSize(int $bytes): string
+    {
+        return $bytes < 1000000
+            ? max(1, (int) round($bytes / 1000)) . ' kB'
+            : number_format($bytes / 1000000, 1, ',', '.') . ' MB';
     }
     // #endregion
 
