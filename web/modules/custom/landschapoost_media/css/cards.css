@@ -1,4 +1,4 @@
-/* The cards on /wandelingen (document 18, part 11, piece 5a).
+/* The cards on /wandelingen and /informatie (document 18, part 11, pieces 5a and 5d).
    The colours: css/colors.css. */
 
 /* The View's CSS class (Advanced → CSS class: lo-cards). As many columns as
@@ -65,7 +65,7 @@
   margin: 0;
 }
 
-.lo-card__place {
+.lo-card__above {
   font-size: 0.8125rem;
   color: var(--lo-text-soft);
 }

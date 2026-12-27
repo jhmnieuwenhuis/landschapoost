@@ -1,0 +1,27 @@
+uuid: ab9f82a9-fd1f-467f-9e4e-9461a23738ca
+langcode: nl
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.card
+    - field.field.node.information.body
+    - field.field.node.information.field_featured_image
+    - field.field.node.information.field_info_subject
+    - field.field.node.information.field_photo_collection
+    - field.field.node.information.field_place
+    - field.field.node.information.field_subtitle
+    - node.type.information
+id: node.information.card
+targetEntityType: node
+bundle: information
+mode: card
+content: {  }
+hidden:
+  body: true
+  field_featured_image: true
+  field_info_subject: true
+  field_photo_collection: true
+  field_place: true
+  field_subtitle: true
+  langcode: true
+  links: true

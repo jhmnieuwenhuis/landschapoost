@@ -1,10 +1,11 @@
 {#
 /**
  * @file
- * One card in the overview /wandelingen (document 18, part 11, piece 5a).
+ * One card in the overview /wandelingen or /informatie (document 18, part 11,
+ * pieces 5a and 5d).
  *
  * Variables from CardHooks::preprocessNode():
- * - card.title, card.url, card.place, card.line, card.summary: text (or NULL)
+ * - card.title, card.url, card.above, card.line, card.summary: text (or NULL)
  * - card.photo: src, srcset, width, height, alt — or NULL
  */
 #}
@@ -17,7 +18,7 @@
   {# The title comes first in the HTML, for a screen reader; the CSS puts the
      photo on top. The link in the title covers the whole card. #}
   <div class="lo-card__text">
-    {% if card.place %}<p class="lo-card__place">{{ card.place }}</p>{% endif %}
+    {% if card.above %}<p class="lo-card__above">{{ card.above }}</p>{% endif %}
     <h2 class="lo-card__title"><a href="{{ card.url }}">{{ card.title }}</a></h2>
     {% if card.line %}<p class="lo-card__line">{{ card.line }}</p>{% endif %}
     {% if card.summary %}<p class="lo-card__summary">{{ card.summary }}</p>{% endif %}

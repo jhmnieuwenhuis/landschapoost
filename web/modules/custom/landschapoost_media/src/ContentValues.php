@@ -61,9 +61,11 @@ final class ContentValues
     }
 
     // 'Diepenheim, Overijssel': the plaats and the term above it in Regio.
+    // A hike has it in Startplaats, an information post in Plaats.
     public function place(NodeInterface $node, CacheableMetadata $cache): ?string
     {
-        $town = $node->get('field_start_location')->entity;
+        $field = $node->bundle() === 'information' ? 'field_place' : 'field_start_location';
+        $town = $node->get($field)->entity;
         if (!$town instanceof TermInterface) {
             return NULL;
         }

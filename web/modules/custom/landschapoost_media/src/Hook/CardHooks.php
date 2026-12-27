@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace Drupal\landschapoost_media\Hook;
 
 use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\landschapoost_media\ContentKey;
 use Drupal\landschapoost_media\ContentValues;
 use Drupal\node\NodeInterface;
 
 /**
- * The card of a hike in the overview /wandelingen (document 18, part 11,
- * piece 5a; design: document 17, The overview /wandelingen).
+ * The cards in the overviews /wandelingen and /informatie (document 18,
+ * part 11, pieces 5a and 5d; design: document 17).
  *
- * The View "Wandelingen" shows each hike in the view mode "card"; this class
- * prepares what templates/landschapoost-card.html.twig prints.
+ * The Views "Wandelingen" and "Informatie" show each item in the view mode
+ * "card"; this class prepares what templates/landschapoost-card.html.twig prints.
  */
 final class CardHooks
 {
@@ -26,6 +27,7 @@ final class CardHooks
 
     public function __construct(
         private readonly ContentValues $values,
+        private readonly DateFormatterInterface $dateFormatter,
     ) {}
     // #endregion
 
@@ -36,8 +38,10 @@ final class CardHooks
     #[Hook('theme')]
     public function theme(): array
     {
+        $card = ['base hook' => 'node', 'template' => 'landschapoost-card'];
         return [
-            'node__hike__card' => ['base hook' => 'node', 'template' => 'landschapoost-card'],
+            'node__hike__card' => $card,
+            'node__information__card' => $card,
         ];
     }
     // #endregion
@@ -46,32 +50,48 @@ final class CardHooks
     /**
      * Implements hook_preprocess_node().
      */
-    // Adds one variable, card:
-    //   title   = 'Langs de Regge' (the Ondertitel: the plaats stands above it)
-    //   place   = 'Diepenheim, Overijssel'
-    //   line    = '8,5 km · Rondwandeling · Makkelijk'
+    // Adds one variable, card. For a hike / an information post:
+    //   title   = the Ondertitel: 'Langs de Regge' / 'De bouwgeschiedenis'
+    //   above   = 'Diepenheim, Overijssel' / 'Kasteel Warmelo' (the Onderwerp)
+    //   line    = '8,5 km · Rondwandeling · Makkelijk' / '12 maart 2027 · Diepenheim, Overijssel'
     //   summary = the first lines, or NULL
     //   photo   = ['src', 'srcset', 'width', 'height', 'alt'], or NULL
     #[Hook('preprocess_node')]
     public function preprocessNode(array &$variables): void
     {
         $node = $variables['node'] ?? NULL;
-        if (!$node instanceof NodeInterface || $node->bundle() !== 'hike' || ($variables['view_mode'] ?? '') !== 'card') {
+        if (
+            !$node instanceof NodeInterface
+            || !in_array($node->bundle(), ['hike', 'information'], TRUE)
+            || ($variables['view_mode'] ?? '') !== 'card'
+        ) {
             return;
         }
 
         $cache = CacheableMetadata::createFromRenderArray($variables);
         $subtitle = ContentKey::subtitle($node);
+        $place = $this->values->place($node, $cache);
+
+        if ($node->bundle() === 'hike') {
+            $above = $place;
+            $line = [
+                $this->values->distance($node),
+                $this->values->listLabel($node, 'field_route_type'),
+                $this->values->listLabel($node, 'field_difficulty'),
+            ];
+        } else {
+            $above = $this->values->termNames($node, 'field_info_subject', $cache);
+            $line = [
+                $this->dateFormatter->format((int) $node->getCreatedTime(), 'custom', 'j F Y'),
+                $place,
+            ];
+        }
 
         $variables['card'] = [
             'title' => $subtitle !== '' ? $subtitle : (string) $node->getTitle(),
             'url' => $node->toUrl()->toString(),
-            'place' => $this->values->place($node, $cache),
-            'line' => implode(' · ', array_filter([
-                $this->values->distance($node),
-                $this->values->listLabel($node, 'field_route_type'),
-                $this->values->listLabel($node, 'field_difficulty'),
-            ])),
+            'above' => $above,
+            'line' => implode(' · ', array_filter($line)),
             'summary' => $this->values->summary($node),
             'photo' => $this->values->photo($node, $cache, self::PHOTO_STYLES),
         ];
