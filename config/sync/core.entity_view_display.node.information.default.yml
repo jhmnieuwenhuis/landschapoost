@@ -1,0 +1,35 @@
+uuid: d70e130c-73e9-488a-aaeb-d1d06b05e65a
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.field.node.information.body
+    - field.field.node.information.field_featured_image
+    - field.field.node.information.field_info_subject
+    - field.field.node.information.field_photo_collection
+    - field.field.node.information.field_place
+    - field.field.node.information.field_subtitle
+    - node.type.information
+  module:
+    - text
+    - user
+id: node.information.default
+targetEntityType: node
+bundle: information
+mode: default
+content:
+  body:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  field_featured_image: true
+  field_info_subject: true
+  field_photo_collection: true
+  field_place: true
+  field_subtitle: true
+  langcode: true
+  links: true
