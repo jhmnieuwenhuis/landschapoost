@@ -11,6 +11,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Url;
 use Drupal\file\FileInterface;
 use Drupal\image\ImageStyleInterface;
+use Drupal\landschapoost_media\RoutePoints;
 use Drupal\link\LinkItemInterface;
 use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
@@ -69,6 +70,7 @@ final class PageHooks
     //   links     = [['label' => 'GPX-bestand', 'url' => '/sites/…', 'size' => '84 kB', 'download' => TRUE], …]
     //   gallery   = ['view' => render array, 'url' => '/collectie/64', 'count' => 43], or NULL
     //   route     = '/sites/…/route.gpx' for the map, or NULL
+    //   points    = '[{"type":"parking","label":"Parkeren","lat":…,"lon":…,"text":"…"}, …]' for the map
     #[Hook('preprocess_node')]
     public function preprocessNode(array &$variables): void
     {
@@ -95,6 +97,7 @@ final class PageHooks
             'practical' => $isHike ? $this->practical($node) : [],
             'links' => $isHike ? $this->links($node, $cache) : [],
             'route' => $isHike ? $this->route($node) : NULL,
+            'points' => $isHike ? $this->points($node) : '[]',
         ];
 
         $cache->applyTo($variables);
@@ -205,6 +208,25 @@ final class PageHooks
     {
         $file = $node->get('field_gpx')->entity;
         return $file instanceof FileInterface ? $file->createFileUrl() : NULL;
+    }
+
+    // My points for the map, as JSON for the script. The Dutch label comes from
+    // RoutePoints::TYPES, so a type is renamed there only.
+    private function points(NodeInterface $node): string
+    {
+        if (!$node->hasField(RoutePoints::FIELD)) {
+            return '[]';                             // code before config, during a deploy
+        }
+        try {
+            $points = RoutePoints::parse((string) $node->get(RoutePoints::FIELD)->value);
+        }
+        catch (\JsonException) {
+            return '[]';
+        }
+        return (string) json_encode(array_map(
+            static fn(array $point): array => $point + ['label' => RoutePoints::TYPES[$point['type']]],
+            $points,
+        ), JSON_UNESCAPED_UNICODE);
     }
 
     // 84211 → '84 kB'; 2400000 → '2,4 MB'.

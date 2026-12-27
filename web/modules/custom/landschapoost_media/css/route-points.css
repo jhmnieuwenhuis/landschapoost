@@ -1,6 +1,7 @@
 /* The points on the map of a hike: a coloured circle with a white picture
    (document 18, part 11, pieces 4e and 4f). The pictures: js/route-tools.js. */
-.lo-point {
+/* Two classes: on the visitor's page Leaflet's own CSS loads after this file. */
+.leaflet-marker-icon.lo-point {
   display: grid;
   place-items: center;
   box-sizing: border-box;

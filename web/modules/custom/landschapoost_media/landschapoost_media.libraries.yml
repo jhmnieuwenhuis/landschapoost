@@ -81,6 +81,7 @@ route_map:
   css:
     component:
       css/route-map.css: {}
+      css/route-points.css: {}
   js:
     # A module, never merged: the same reasons as js/gallery-lightbox.js above.
     js/route-map.js:

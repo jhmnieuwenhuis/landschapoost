@@ -48,6 +48,17 @@
   margin: 1rem 0 0;
 }
 
+/* pre-line: an Enter typed in the text is a new line in the popup. */
+.lo-route__popup {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.leaflet-popup-content .lo-route__popup p {
+  margin: 0.25rem 0 0;
+  white-space: pre-line;
+}
+
 /* The theme may give these a display of their own; hidden stays hidden. */
 .lo-route [hidden] {
   display: none;

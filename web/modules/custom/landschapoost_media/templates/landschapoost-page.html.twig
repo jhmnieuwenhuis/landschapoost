@@ -13,6 +13,7 @@
  * - page.practical: the same, for the table Praktische info
  * - page.links: list of label, url, size (or NULL), download (true/false)
  * - page.route: the address of the GPX file for the map, or NULL
+ * - page.points: the points for the map, as JSON
  */
 #}
 {{ attach_library('landschapoost_media/content_page') }}
@@ -84,7 +85,7 @@
       {% if page.route %}
         {{ attach_library('landschapoost_media/route_map') }}
         <div class="lo-route">
-          <button type="button" class="lo-route__button" data-gpx="{{ page.route }}" hidden>Toon de route op de kaart</button>
+          <button type="button" class="lo-route__button" data-gpx="{{ page.route }}" data-points="{{ page.points }}" hidden>Toon de route op de kaart</button>
           <p class="lo-route__error" role="alert" hidden>De kaart kon niet worden geladen. Het GPX-bestand hierboven kun je wel downloaden.</p>
           <div class="lo-route__map" role="region" aria-label="Kaart met de route" hidden></div>
         </div>

@@ -1,10 +1,10 @@
 /**
  * @file
  * The GPX route of a hike on a map, opened with a button
- * (document 18, part 11, piece 4d; decided 27 December 2026).
+ * (document 18, part 11, pieces 4d and 4f; decided 27 December 2026).
  *
  * The template prints, inside .lo-route:
- *   <button class="lo-route__button" data-gpx="/sites/…/route.gpx" hidden>
+ *   <button class="lo-route__button" data-gpx="/sites/…/route.gpx" data-points="[…]" hidden>
  *   <div class="lo-route__map" hidden>
  *   <p class="lo-route__error" hidden>
  *
@@ -13,7 +13,7 @@
  */
 
 // #region settings
-const { createMap, readRoute, drawRoute, onNewWidth } = window.landschapoostRoute;   // js/route-tools.js
+const { createMap, readRoute, drawRoute, pointIcon, onNewWidth } = window.landschapoostRoute;   // js/route-tools.js
 
 const TEXT = {
   show: 'Toon de route op de kaart',
@@ -47,26 +47,49 @@ function loadLeaflet() {
 }
 // #endregion
 
-// #region drawMap() — background, line, start and end
-function drawMap(L, element, route) {
-  // The colours of the site (css/colors.css).
-  const colour = (name) => getComputedStyle(element).getPropertyValue(name).trim();
+// #region popup() — what a visitor reads after a click on a point
+// Built from text, not from HTML: nothing in it can ever run as code.
+function popup(label, text) {
+  const content = document.createElement('div');
+  content.className = 'lo-route__popup';
+  const title = document.createElement('strong');
+  title.textContent = label;
+  content.append(title);
+  if (text) {
+    const line = document.createElement('p');
+    line.textContent = text;
+    content.append(line);
+  }
+  return content;
+}
+// #endregion
 
+// #region drawMap() — background, line, points
+function drawMap(L, element, route, points) {
   const map = createMap(L, element);
   const { bounds, start, end, round } = drawRoute(L, map, route);
 
-  // Another width (a narrower window, a turned phone): the whole route again.
-  const showAll = () => map.fitBounds(bounds, { padding: [25, 25], animate: false });
+  // Start and end from the GPX file, unless I placed my own.
+  const own = (type) => points.some((point) => point.type === type);
+  const all = [...points];
+  if (!own('start')) {
+    all.push({ type: 'start', label: round && !own('end') ? 'Start en einde' : 'Start', lat: start[0], lon: start[1] });
+  }
+  if (!own('end') && !round) {
+    all.push({ type: 'end', label: 'Einde', lat: end[0], lon: end[1] });
+  }
+
+  all.forEach(({ type, label, lat, lon, text }) => {
+    L.marker([lat, lon], { icon: pointIcon(L, type), title: label, alt: label })
+      .bindPopup(popup(label, text), { minWidth: 140, maxWidth: 260 })
+      .addTo(map);
+    bounds.extend([lat, lon]);        // a car park beside the route is in sight too
+  });
+
+  // Another width (a narrower window, a turned phone): everything in sight again.
+  const showAll = () => map.fitBounds(bounds, { padding: [30, 30], animate: false });
   showAll();
   onNewWidth(map, showAll);
-
-  const dot = (point, label, fill) => L.circleMarker(point, {
-    radius: 8, color: '#ffffff', weight: 2, fillColor: fill, fillOpacity: 1,
-  }).bindTooltip(label).addTo(map);
-  if (!round) {
-    dot(end, 'Einde', colour('--lo-blue-dark'));
-  }
-  dot(start, round ? 'Start en einde' : 'Start', colour('--lo-green'));
 }
 // #endregion
 
@@ -95,7 +118,7 @@ document.querySelectorAll('.lo-route').forEach((box) => {
     try {
       const [L, route] = await Promise.all([loadLeaflet(), readRoute(button.dataset.gpx)]);
       setOpen(true);            // first visible: Leaflet measures the element
-      drawMap(L, mapElement, route);
+      drawMap(L, mapElement, route, JSON.parse(button.dataset.points || '[]'));
       drawn = true;
     } catch (reason) {
       console.error(reason);
