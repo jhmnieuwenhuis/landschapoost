@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\landschapoost_media\Hook;
 
-use Drupal\Component\Transliteration\TransliterationInterface;
 use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -13,8 +12,8 @@ use Drupal\file\FileInterface;
 use Drupal\landschapoost_media\ContentKey;
 use Drupal\landschapoost_media\GpxCleaner;
 use Drupal\landschapoost_media\RoutePoints;
+use Drupal\landschapoost_media\Slugger;
 use Drupal\node\NodeInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Cleans the GPX file of a hike when the hike is saved, and writes my points on
@@ -25,9 +24,7 @@ final class GpxHooks
     // #region constructor
     public function __construct(
         private readonly FileSystemInterface $fileSystem,
-        // Core has no alias for this one by type, so by its name.
-        #[Autowire(service: 'transliteration')]
-        private readonly TransliterationInterface $transliteration,
+        private readonly Slugger $slugger,
         private readonly MessengerInterface $messenger,
     ) {}
     // #endregion
@@ -67,7 +64,7 @@ final class GpxHooks
             // 'Hellendoorn: Langs de Regge' → hellendoorn-langs-de-regge.gpx
             $new = $this->fileSystem->saveData(
                 $clean,
-                dirname($old) . '/' . $this->slug($title) . '.gpx',
+                dirname($old) . '/' . ($this->slugger->slug($title) ?: 'wandeling') . '.gpx',
                 FileExists::Rename,                     // taken: …_0.gpx
             );
             // The same File item keeps pointing to it, now under its new name.
@@ -98,7 +95,7 @@ final class GpxHooks
             }
             $this->fileSystem->saveData($gpx, $file->getFileUri(), FileExists::Replace);
             $file->save();                              // the new size and date
-            $this->messenger->addStatus('GPX file updated: ' . count($points) . ' points of the map in it.');
+            $this->messenger->addStatus('GPX file updated: ' . count($points) . ' point(s) of the map in it.');
         }
         catch (\JsonException | \RuntimeException $e) {
             $this->messenger->addWarning('Points NOT written to the GPX file: ' . $e->getMessage() . '.');
@@ -108,15 +105,6 @@ final class GpxHooks
     private function read(FileInterface $file): string
     {
         return is_file($file->getFileUri()) ? (string) file_get_contents($file->getFileUri()) : '';
-    }
-    // #endregion
-
-    // #region slug() — a title as a file name
-    private function slug(string $title): string
-    {
-        $ascii = strtolower($this->transliteration->transliterate($title, 'nl', '-'));
-        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $ascii), '-');
-        return $slug === '' ? 'wandeling' : substr($slug, 0, 100);
     }
     // #endregion
 }

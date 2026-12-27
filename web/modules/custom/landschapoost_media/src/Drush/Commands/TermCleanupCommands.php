@@ -18,8 +18,8 @@ use Drush\Commands\DrushCommands;
  * The import creates Regio, Gemeenten and Collecties terms by itself, but never
  * deletes them: an old gemeente name in Regio (from before 25 December 2026),
  * a plaats whose photos were all removed, a collection removed in Lightroom.
- * Visitors never see them (the pages only list terms with photos), but they
- * clutter the admin lists.
+ * Visitors never see them (the pages only list terms with photos or hikes), but
+ * they clutter the admin lists.
  *
  * Rules (decided 26 December 2026):
  * - deleted: a term that nothing in USES points to, and that has no children;
@@ -31,13 +31,14 @@ final class TermCleanupCommands extends DrushCommands
 {
     // #region what counts as "used", and what is never deleted
     // Vocabulary => entity type => the fields that point to its terms.
-    // Unpublished photos count too. When hikes or information pages get a
-    // field pointing to Regio (a start place), add it here — e.g.
-    // 'node' => ['field_start_place'].
+    // Unpublished photos, hikes and posts count too. A new field that points to
+    // one of these vocabularies: add it here, or its terms can be deleted.
+    // Landschap and Onderwerp are not here on purpose: I make those terms
+    // myself, so an unused one stays.
     private const USES = [
-        'region' => ['media' => ['field_location']],
+        'region' => ['media' => ['field_location'], 'node' => ['field_start_location', 'field_place']],
         'municipality' => ['media' => ['field_municipality']],
-        'collection' => ['media' => ['field_collections']],
+        'collection' => ['media' => ['field_collections'], 'node' => ['field_photo_collection']],
     ];
 
     // Top terms (no parent) that stay even when empty: the site finds them by
