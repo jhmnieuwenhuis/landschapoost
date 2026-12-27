@@ -73,6 +73,23 @@ region_map:
     - core/once # build the map once per element
 # #endregion
 
+# #region route_map — the GPX route of a hike on a map (document 18, part 11, piece 4d)
+# Attached by templates/landschapoost-page.html.twig when a hike has a GPX file.
+# Not dependent on the leaflet library on purpose: the script fetches Leaflet
+# itself, on the first click on the button.
+route_map:
+  css:
+    component:
+      css/route-map.css: {}
+  js:
+    # A module, never merged: the same reasons as js/gallery-lightbox.js above.
+    js/route-map.js:
+      attributes: { type: module }
+      preprocess: false
+  dependencies:
+    - landschapoost_media/colors
+# #endregion
+
 # #region content_page — the page of a hike or information post (document 18, part 11)
 # Attached by templates/landschapoost-page.html.twig.
 content_page:

@@ -68,6 +68,7 @@ final class PageHooks
     //   practical = [['label' => 'Parkeren', 'value' => 'Bij de kerk'], …]
     //   links     = [['label' => 'GPX-bestand', 'url' => '/sites/…', 'size' => '84 kB', 'download' => TRUE], …]
     //   gallery   = ['view' => render array, 'url' => '/collectie/64', 'count' => 43], or NULL
+    //   route     = '/sites/…/route.gpx' for the map, or NULL
     #[Hook('preprocess_node')]
     public function preprocessNode(array &$variables): void
     {
@@ -93,6 +94,7 @@ final class PageHooks
             'gallery' => $this->gallery($node, $cache),
             'practical' => $isHike ? $this->practical($node) : [],
             'links' => $isHike ? $this->links($node, $cache) : [],
+            'route' => $isHike ? $this->route($node) : NULL,
         ];
 
         $cache->applyTo($variables);
@@ -195,6 +197,14 @@ final class PageHooks
             ];
         }
         return $links;
+    }
+
+    // The address of the GPX file for the map; NULL without one. links() already
+    // made the page depend on the file.
+    private function route(NodeInterface $node): ?string
+    {
+        $file = $node->get('field_gpx')->entity;
+        return $file instanceof FileInterface ? $file->createFileUrl() : NULL;
     }
 
     // 84211 → '84 kB'; 2400000 → '2,4 MB'.
