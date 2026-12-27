@@ -35,3 +35,9 @@ services:
     arguments: ["@landschapoost_media.kadaster_place_finder"]
   # Alias by class name, so the hooks and the Drush command can ask for it by type.
   Drupal\landschapoost_media\PlaceCentres: "@landschapoost_media.place_centres"
+  # The fields of a hike or information post as values for a template (document 18, part 11).
+  landschapoost_media.content_values:
+    class: Drupal\landschapoost_media\ContentValues
+    arguments: ["@entity_type.manager"]
+  # Alias by class name, so the hooks can ask for it by type.
+  Drupal\landschapoost_media\ContentValues: "@landschapoost_media.content_values"

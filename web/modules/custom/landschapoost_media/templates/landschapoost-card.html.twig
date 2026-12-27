@@ -1,0 +1,36 @@
+{#
+/**
+ * @file
+ * One card in the overview /wandelingen (document 18, part 11, piece 5a).
+ *
+ * Variables from CardHooks::preprocessNode():
+ * - card.title, card.url, card.place, card.line, card.summary: text (or NULL)
+ * - card.photo: src, srcset, width, height, alt — or NULL
+ */
+#}
+{{ attach_library('landschapoost_media/cards') }}
+
+<article{{ attributes.addClass('lo-card', not node.isPublished() ? 'node--unpublished') }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+
+  {# The title comes first in the HTML, for a screen reader; the CSS puts the
+     photo on top. The link in the title covers the whole card. #}
+  <div class="lo-card__text">
+    {% if card.place %}<p class="lo-card__place">{{ card.place }}</p>{% endif %}
+    <h2 class="lo-card__title"><a href="{{ card.url }}">{{ card.title }}</a></h2>
+    {% if card.line %}<p class="lo-card__line">{{ card.line }}</p>{% endif %}
+    {% if card.summary %}<p class="lo-card__summary">{{ card.summary }}</p>{% endif %}
+  </div>
+
+  <div class="lo-card__photo{{ card.photo ? '' : ' lo-card__photo--none' }}">
+    {% if card.photo %}
+      {# alt is empty on purpose: the title right beside it says where it leads. #}
+      <img src="{{ card.photo.src }}"
+        srcset="{{ card.photo.srcset }}"
+        sizes="(min-width: 1000px) 320px, (min-width: 640px) 45vw, 90vw"
+        width="{{ card.photo.width }}" height="{{ card.photo.height }}"
+        alt="" loading="lazy">
+    {% endif %}
+  </div>
+</article>

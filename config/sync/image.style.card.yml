@@ -1,0 +1,21 @@
+uuid: ecab4f33-66ba-4a28-b5e7-4bf76d3fc5ac
+langcode: nl
+status: true
+dependencies: {  }
+name: card
+label: 'Card (800×800)'
+effects:
+  d1ae752b-5167-4c7d-9c8b-5f972d567832:
+    uuid: d1ae752b-5167-4c7d-9c8b-5f972d567832
+    id: image_scale
+    weight: 0
+    data:
+      width: 800
+      height: 800
+      upscale: false
+  0e5ab704-9dc8-4b41-a820-c513304bf65a:
+    uuid: 0e5ab704-9dc8-4b41-a820-c513304bf65a
+    id: image_convert_avif
+    weight: 2
+    data:
+      extension: webp

@@ -125,6 +125,16 @@ content_page:
     - landschapoost_media/colors
 # #endregion
 
+# #region cards — the cards on /wandelingen (document 18, part 11, piece 5a)
+# Attached by templates/landschapoost-card.html.twig.
+cards:
+  css:
+    component:
+      css/cards.css: {}
+  dependencies:
+    - landschapoost_media/colors
+# #endregion
+
 # #region colors — the colours of Landschap Oost as CSS variables (css/colors.css)
 # Loaded by the libraries that use them, through "dependencies".
 colors:

@@ -1,0 +1,59 @@
+uuid: 858230f7-3b06-4e21-9133-7195ba6007bc
+langcode: nl
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.card
+    - field.field.node.hike.body
+    - field.field.node.hike.field_access
+    - field.field.node.hike.field_best_time
+    - field.field.node.hike.field_difficulty
+    - field.field.node.hike.field_distance
+    - field.field.node.hike.field_featured_image
+    - field.field.node.hike.field_footwear
+    - field.field.node.hike.field_gpx
+    - field.field.node.hike.field_komoot
+    - field.field.node.hike.field_landscape
+    - field.field.node.hike.field_obstacles
+    - field.field.node.hike.field_parking
+    - field.field.node.hike.field_pdf
+    - field.field.node.hike.field_photo_collection
+    - field.field.node.hike.field_public_transport
+    - field.field.node.hike.field_remarks
+    - field.field.node.hike.field_route_by
+    - field.field.node.hike.field_route_points
+    - field.field.node.hike.field_route_type
+    - field.field.node.hike.field_start_location
+    - field.field.node.hike.field_subtitle
+    - field.field.node.hike.field_walked_on
+    - node.type.hike
+id: node.hike.card
+targetEntityType: node
+bundle: hike
+mode: card
+content: {  }
+hidden:
+  body: true
+  field_access: true
+  field_best_time: true
+  field_difficulty: true
+  field_distance: true
+  field_featured_image: true
+  field_footwear: true
+  field_gpx: true
+  field_komoot: true
+  field_landscape: true
+  field_obstacles: true
+  field_parking: true
+  field_pdf: true
+  field_photo_collection: true
+  field_public_transport: true
+  field_remarks: true
+  field_route_by: true
+  field_route_points: true
+  field_route_type: true
+  field_start_location: true
+  field_subtitle: true
+  field_walked_on: true
+  langcode: true
+  links: true
