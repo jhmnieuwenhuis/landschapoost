@@ -12,12 +12,13 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\file\FileInterface;
 use Drupal\landschapoost_media\ContentKey;
 use Drupal\landschapoost_media\GpxCleaner;
+use Drupal\landschapoost_media\RoutePoints;
 use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Cleans the GPX file of a hike when the hike is saved
- * (document 18, part 11, piece 4d2).
+ * Cleans the GPX file of a hike when the hike is saved, and writes my points on
+ * the map into it (document 18, part 11, pieces 4d2 and 4g).
  */
 final class GpxHooks
 {
@@ -31,7 +32,7 @@ final class GpxHooks
     ) {}
     // #endregion
 
-    // #region nodePresave() — replace the uploaded file by the cleaned one
+    // #region nodePresave() — clean the file, then put my points in it
     /**
      * Implements hook_ENTITY_TYPE_presave() for node.
      */
@@ -48,11 +49,17 @@ final class GpxHooks
             return;
         }
 
-        $title = ContentKey::title($node) ?? (string) $node->getTitle();
+        $this->clean($file, ContentKey::title($node) ?? (string) $node->getTitle());
+        $this->addPoints($file, $node);
+    }
+    // #endregion
+
+    // #region clean() — replace the uploaded file by the cleaned one
+    private function clean(FileInterface $file, string $title): void
+    {
         $old = $file->getFileUri();
         try {
-            $gpx = is_file($old) ? (string) file_get_contents($old) : '';
-            $clean = GpxCleaner::clean($gpx, $title);
+            $clean = GpxCleaner::clean($this->read($file), $title);
             if ($clean === NULL) {
                 return;
             }
@@ -74,6 +81,33 @@ final class GpxHooks
             // The hike itself is saved; the file stays as it was uploaded.
             $this->messenger->addWarning('GPX file NOT cleaned, it may still hold times: ' . $e->getMessage() . '.');
         }
+    }
+    // #endregion
+
+    // #region addPoints() — my points on the map also in the download
+    private function addPoints(FileInterface $file, NodeInterface $node): void
+    {
+        if (!$node->hasField(RoutePoints::FIELD)) {
+            return;
+        }
+        try {
+            $points = RoutePoints::parse((string) $node->get(RoutePoints::FIELD)->value);
+            $gpx = GpxCleaner::withPoints($this->read($file), $points);
+            if ($gpx === NULL) {
+                return;                                 // the same points as before
+            }
+            $this->fileSystem->saveData($gpx, $file->getFileUri(), FileExists::Replace);
+            $file->save();                              // the new size and date
+            $this->messenger->addStatus('GPX file updated: ' . count($points) . ' points of the map in it.');
+        }
+        catch (\JsonException | \RuntimeException $e) {
+            $this->messenger->addWarning('Points NOT written to the GPX file: ' . $e->getMessage() . '.');
+        }
+    }
+
+    private function read(FileInterface $file): string
+    {
+        return is_file($file->getFileUri()) ? (string) file_get_contents($file->getFileUri()) : '';
     }
     // #endregion
 

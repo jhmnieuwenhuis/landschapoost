@@ -9,9 +9,12 @@
 (function () {
   'use strict';
 
-  // The Kadaster's BRT Achtergrondkaart, pastel. It has no pictures above level 19.
-  const PASTEL = 'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/pastel/EPSG:3857/{z}/{x}/{y}.png';
-  const ATTRIBUTION = 'Kaart: <a href="https://www.kadaster.nl">Kadaster</a>';
+  // OpenStreetMap (decided 27 December 2026, instead of the Kadaster's pastel
+  // map): it shows footpaths, tracks and benches, what a walker looks for. Free,
+  // under their rules: the name on the map, and the browser tells which site asks
+  // (so never a Referrer-Policy that hides it). operations.osmfoundation.org/policies/tiles
+  const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers';
 
   // Start and end closer together than this (metres): a round walk, one marker.
   const SAME_PLACE = 100;
@@ -20,8 +23,8 @@
   // No zooming with the scroll wheel: scrolling down the page must not get
   // stuck in the map. Zoom with + and − or by pinching.
   function createMap(L, element) {
-    const map = L.map(element, { scrollWheelZoom: false, maxZoom: 18 });
-    L.tileLayer(PASTEL, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
+    const map = L.map(element, { scrollWheelZoom: false, maxZoom: 19 });
+    L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
     return map;
   }
   // #endregion

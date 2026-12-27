@@ -9,7 +9,7 @@
  *   <p class="lo-route__error" hidden>
  *
  * Nothing is loaded before the first click: not Leaflet, not the GPX file, not
- * the Kadaster's map. What it shares with the edit form: js/route-tools.js.
+ * the background map. What it shares with the edit form: js/route-tools.js.
  */
 
 // #region settings

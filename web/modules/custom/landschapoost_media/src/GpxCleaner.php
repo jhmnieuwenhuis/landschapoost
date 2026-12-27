@@ -13,12 +13,25 @@ namespace Drupal\landschapoost_media;
  * It doesn't remove what we know of, it writes a new file with only what we
  * want: so another app's extras (heart rate, device) can't slip through.
  *   kept: the points of tracks and routes, their height; waypoints with name and text
+ *   added: my own points on the map (parking, a sight, …), as waypoints
  */
 final class GpxCleaner
 {
     // Also the mark of a cleaned file: it isn't done twice.
     private const CREATOR = 'landschapoost.nl';
     private const NAMESPACE = 'http://www.topografix.com/GPX/1/1';
+
+    // The icon in the visitor's GPS app, by the names Garmin uses; an app that
+    // doesn't know them shows its ordinary pin.
+    private const SYMBOLS = [
+        'start' => 'Flag, Green',
+        'end' => 'Flag, Red',
+        'parking' => 'Parking Area',
+        'sight' => 'Scenic Area',
+        'food' => 'Restaurant',
+        'rest' => 'Picnic Area',
+        'warning' => 'Danger Area',
+    ];
 
     // #region clean() — the new file as text; NULL when there is nothing to do or no route in it
     /**
@@ -83,6 +96,74 @@ final class GpxCleaner
             throw new \RuntimeException('no route in the file');
         }
         return $new->outputMemory();
+    }
+    // #endregion
+
+    // #region withPoints() — my points on the map as waypoints; NULL when nothing changes
+    // Marked with <src>, so on the next save they are found and replaced, while
+    // waypoints from my own GPS app stay.
+    /**
+     * @param string $gpx  a file made by clean()
+     * @param array<int, array{type: string, lat: float, lon: float, text: string}> $points
+     */
+    public static function withPoints(string $gpx, array $points): ?string
+    {
+        $file = new \DOMDocument();
+        $file->preserveWhiteSpace = FALSE;          // both: a neat file, and the
+        $file->formatOutput = TRUE;                 // comparison below is a fair one
+        if ($gpx === '' || !@$file->loadXML($gpx, LIBXML_NONET) || $file->documentElement->getAttribute('creator') !== self::CREATOR) {
+            return NULL;                            // not one of ours: leave it
+        }
+        $before = $file->saveXML();
+        $root = $file->documentElement;
+
+        // A copy of the list: removing from the live one would skip items.
+        foreach (iterator_to_array($root->getElementsByTagNameNS('*', 'wpt')) as $waypoint) {
+            if ($waypoint->getElementsByTagNameNS('*', 'src')->item(0)?->textContent === self::CREATOR) {
+                $root->removeChild($waypoint);
+            }
+        }
+
+        // Waypoints come before routes and tracks.
+        $next = $root->getElementsByTagNameNS('*', 'rte')->item(0) ?? $root->getElementsByTagNameNS('*', 'trk')->item(0);
+        foreach ($points as $point) {
+            $waypoint = $file->createElementNS(self::NAMESPACE, 'wpt');
+            $waypoint->setAttribute('lat', sprintf('%.6F', $point['lat']));
+            $waypoint->setAttribute('lon', sprintf('%.6F', $point['lon']));
+            // The order of GPX 1.1. Many apps show only the name, so the text is
+            // in there too; some show cmt, others desc: so both.
+            $parts = [
+                'name' => self::pointName($point),
+                'cmt' => $point['text'],
+                'desc' => $point['text'],
+                'src' => self::CREATOR,
+                'sym' => self::SYMBOLS[$point['type']] ?? '',
+                'type' => RoutePoints::TYPES[$point['type']],
+            ];
+            foreach (array_filter($parts, static fn(string $value): bool => $value !== '') as $tag => $value) {
+                $part = $file->createElementNS(self::NAMESPACE, $tag);
+                $part->appendChild($file->createTextNode($value));      // escapes & and <
+                $waypoint->appendChild($part);
+            }
+            $root->insertBefore($waypoint, $next);
+        }
+
+        $after = $file->saveXML();
+        return $after === $before ? NULL : $after;
+    }
+    // #endregion
+
+    // #region pointName() — 'Horeca: koffie'; a long text is cut, on one line
+    /**
+     * @param array{type: string, text: string} $point
+     */
+    private static function pointName(array $point): string
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', $point['text']));
+        if (mb_strlen($text) > 60) {
+            $text = rtrim(mb_substr($text, 0, 59)) . '…';
+        }
+        return RoutePoints::TYPES[$point['type']] . ($text === '' ? '' : ': ' . $text);
     }
     // #endregion
 

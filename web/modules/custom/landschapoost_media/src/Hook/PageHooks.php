@@ -183,7 +183,7 @@ final class PageHooks
                 $cache->addCacheableDependency($file);
                 $links[] = [
                     'label' => (string) $node->getFieldDefinition($field)->getLabel(),
-                    'url' => $file->createFileUrl(),
+                    'url' => $this->fileUrl($file),
                     'size' => $this->fileSize((int) $file->getSize()),
                     'download' => TRUE,
                 ];
@@ -207,7 +207,13 @@ final class PageHooks
     private function route(NodeInterface $node): ?string
     {
         $file = $node->get('field_gpx')->entity;
-        return $file instanceof FileInterface ? $file->createFileUrl() : NULL;
+        return $file instanceof FileInterface ? $this->fileUrl($file) : NULL;
+    }
+
+    // ?v=… changes with the file: a browser never shows an old copy from its cache.
+    private function fileUrl(FileInterface $file): string
+    {
+        return $file->createFileUrl() . '?v=' . $file->getChangedTime();
     }
 
     // My points for the map, as JSON for the script. The Dutch label comes from
