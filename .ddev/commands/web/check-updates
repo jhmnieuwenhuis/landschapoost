@@ -6,5 +6,8 @@
 echo "== Security advisories =="
 composer audit
 echo
-echo "== Updates for core, contrib and Drush =="
+echo "== Updates within the current major version (install these) =="
+composer outdated --direct --minor-only
+echo
+echo "== Everything, new major versions included =="
 composer outdated --direct
