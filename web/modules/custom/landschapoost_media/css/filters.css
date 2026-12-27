@@ -1,0 +1,90 @@
+/* The filters above the cards on /wandelingen (document 18, part 11, piece 5b).
+   The colours: css/colors.css. */
+.lo-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: 0.9rem 1rem;
+  align-items: end;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border-radius: 4px;
+  background: var(--lo-green-light);
+}
+
+.lo-filters .form-item {
+  min-width: 0;
+  margin: 0;
+}
+
+.lo-filters label {
+  display: block;
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.lo-filters select {
+  width: 100%;
+  max-width: none;
+  padding-inline: 0.75rem 2.25rem; /* less than Olivero: room for "Meer dan 15 km" */
+  background-position: right 0.4rem center;
+  text-overflow: ellipsis;
+}
+
+/* The buttons on a row of their own. */
+form.lo-filters .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  margin: 0;
+}
+
+.lo-filters .form-actions .button {
+  margin: 0;
+  padding: 0.7rem 1.25rem;
+  height: auto;
+  border: 0;
+  border-radius: 4px;
+  background: var(--lo-blue);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.lo-filters .form-actions .button:hover {
+  background: var(--lo-blue-dark);
+}
+
+/* "Wis filters": looks like a link. */
+.lo-filters .form-actions .button[name="reset"],
+.lo-filters .form-actions [data-drupal-selector*="edit-reset"] {
+  padding: 0;
+  background: none;
+  color: var(--lo-blue);
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+.lo-filters .button:focus-visible,
+.lo-filters select:focus-visible {
+  outline: 3px solid var(--lo-blue-logo);
+  outline-offset: 2px;
+}
+
+/* Olivero puts a large gap between the parts of a View; the number of hikes has
+   its own margins, and the page numbers get theirs back here. */
+.lo-cards.view {
+  gap: 0;
+}
+
+.lo-cards .pager {
+  margin-top: 2rem;
+}
+
+.lo-count {
+  margin: 1.5rem 0 1rem;
+  font-weight: 700;
+}

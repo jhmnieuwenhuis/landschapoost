@@ -135,6 +135,16 @@ cards:
     - landschapoost_media/colors
 # #endregion
 
+# #region filters — the filters above the cards on /wandelingen (document 18, part 11, piece 5b)
+# Attached by src/Hook/OverviewHooks.php.
+filters:
+  css:
+    component:
+      css/filters.css: {}
+  dependencies:
+    - landschapoost_media/colors
+# #endregion
+
 # #region colors — the colours of Landschap Oost as CSS variables (css/colors.css)
 # Loaded by the libraries that use them, through "dependencies".
 colors:

@@ -41,7 +41,7 @@
     {% if page.facts %}
       <dl class="lo-page__facts">
         {% for fact in page.facts %}
-          <div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>
+          <div><dt>{{ fact.label }}</dt><dd>{% if fact.url %}<a href="{{ fact.url }}">{{ fact.value }}</a>{% else %}{{ fact.value }}{% endif %}</dd></div>
         {% endfor %}
       </dl>
     {% endif %}

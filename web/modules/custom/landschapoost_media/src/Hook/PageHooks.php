@@ -108,10 +108,18 @@ final class PageHooks
     /**
      * The filled-in facts of a hike, in the order of the page.
      *
-     * @return array<int, array{label: string, value: string}>
+     * @return array<int, array{label: string, value: string, url: string|null}>
      */
     private function facts(NodeInterface $node, CacheableMetadata $cache): array
     {
+        // Startplaats leads to the other hikes from there: the filter of /wandelingen.
+        $place = $node->get('field_start_location')->target_id;
+        $urls = [
+            'field_start_location' => $place
+                ? Url::fromUserInput('/wandelingen', ['query' => ['plaats' => $place]])->toString()
+                : NULL,
+        ];
+
         return $this->rows($node, [
             'field_distance' => $this->values->distance($node),
             'field_route_type' => $this->values->listLabel($node, 'field_route_type'),
@@ -121,7 +129,7 @@ final class PageHooks
             'field_start_location' => $this->values->place($node, $cache),
             'field_walked_on' => $this->values->lastWalked($node),
             'field_route_by' => $this->values->text($node, 'field_route_by'),
-        ]);
+        ], $urls);
     }
     // #endregion
 
@@ -154,16 +162,21 @@ final class PageHooks
     // #region rows() — field => value becomes label + value, empty ones left out
     /**
      * @param array<string, string|null> $values
+     * @param array<string, string|null> $urls  field => address, for a value that is a link
      *
-     * @return array<int, array{label: string, value: string}>
+     * @return array<int, array{label: string, value: string, url: string|null}>
      */
-    private function rows(NodeInterface $node, array $values): array
+    private function rows(NodeInterface $node, array $values, array $urls = []): array
     {
         $rows = [];
         foreach ($values as $field => $value) {
             if ($value !== NULL) {
                 // The label comes from Manage fields: change it there, not here.
-                $rows[] = ['label' => (string) $node->getFieldDefinition($field)->getLabel(), 'value' => $value];
+                $rows[] = [
+                    'label' => (string) $node->getFieldDefinition($field)->getLabel(),
+                    'value' => $value,
+                    'url' => $urls[$field] ?? NULL,
+                ];
             }
         }
         return $rows;

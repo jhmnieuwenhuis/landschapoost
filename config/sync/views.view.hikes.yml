@@ -5,8 +5,12 @@ dependencies:
   config:
     - core.entity_view_mode.node.card
     - node.type.hike
+    - taxonomy.vocabulary.landscape
+    - taxonomy.vocabulary.region
   module:
     - node
+    - options
+    - taxonomy
     - user
 id: hikes
 label: Wandelingen
@@ -38,7 +42,10 @@ display:
           quantity: 5
       exposed_form:
         type: basic
-        options: {  }
+        options:
+          submit_button: 'Toon wandelingen'
+          reset_button: true
+          reset_button_label: 'Wis filters'
       access:
         type: perm
         options:
@@ -83,6 +90,148 @@ display:
           value:
             hike: hike
           group: 1
+        term_node_tid_depth:
+          id: term_node_tid_depth
+          table: node_field_data
+          field: term_node_tid_depth
+          entity_type: node
+          plugin_id: taxonomy_index_tid_depth
+          operator: or
+          value: {  }
+          group: 1
+          exposed: true
+          expose:
+            operator_id: ''
+            label: Plaats
+            use_operator: false
+            operator: plaats_op
+            identifier: plaats
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            reduce: false
+          vid: region
+          type: select
+          hierarchy: true
+          limit: true
+          error_message: true
+          depth: 1
+        field_distance_value:
+          id: field_distance_value
+          table: node__field_distance
+          field: field_distance_value
+          plugin_id: numeric
+          operator: '<='
+          value:
+            min: ''
+            max: ''
+            value: ''
+          group: 1
+          exposed: true
+          expose:
+            operator_id: ''
+            label: Afstand
+            use_operator: false
+            operator: afstand_op
+            identifier: afstand
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            min_placeholder: ''
+            max_placeholder: ''
+            placeholder: ''
+            reduce: false
+          is_grouped: true
+          group_info:
+            label: Afstand
+            description: ''
+            identifier: afstand
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items:
+              1:
+                title: 'Tot 5 km'
+                operator: '<='
+                value:
+                  min: ''
+                  max: ''
+                  value: '5'
+              2:
+                title: '5 – 10 km'
+                operator: between
+                value:
+                  min: '5.1'
+                  max: '10'
+                  value: ''
+              3:
+                title: '10 – 15 km'
+                operator: between
+                value:
+                  min: '10.1'
+                  max: '15'
+                  value: ''
+              4:
+                title: 'Meer dan 15 km'
+                operator: '>'
+                value:
+                  min: ''
+                  max: ''
+                  value: '15'
+        field_difficulty_value:
+          id: field_difficulty_value
+          table: node__field_difficulty
+          field: field_difficulty_value
+          plugin_id: list_field
+          operator: or
+          value: {  }
+          group: 1
+          exposed: true
+          expose:
+            operator_id: ''
+            label: Moeilijkheid
+            use_operator: false
+            operator: moeilijkheid_op
+            identifier: moeilijkheid
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            reduce: false
+        field_landscape_target_id:
+          id: field_landscape_target_id
+          table: node__field_landscape
+          field: field_landscape_target_id
+          plugin_id: taxonomy_index_tid
+          operator: or
+          value: {  }
+          group: 1
+          exposed: true
+          expose:
+            operator_id: ''
+            label: Landschap
+            use_operator: false
+            operator: landschap_op
+            identifier: landschap
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            reduce: false
+          vid: landscape
+          type: select
+          hierarchy: false
+          limit: true
+          error_message: true
       style:
         type: default
         options:
@@ -101,6 +250,7 @@ display:
       max-age: -1
       contexts:
         - 'languages:language_interface'
+        - url
         - url.query_args
         - 'user.node_grants:view'
         - user.permissions
@@ -117,6 +267,7 @@ display:
       max-age: -1
       contexts:
         - 'languages:language_interface'
+        - url
         - url.query_args
         - 'user.node_grants:view'
         - user.permissions
