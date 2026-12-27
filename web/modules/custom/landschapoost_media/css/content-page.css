@@ -1,0 +1,82 @@
+/* The page of a hike or an information post (document 18, part 11, piece 4).
+   The colours: css/colors.css. */
+
+/* Olivero draws links with these variables; here they become our blue. */
+.lo-page {
+  --color-text-primary-medium: var(--lo-blue);
+  --color--primary-50: var(--lo-blue-logo);
+  --color--primary-80: var(--lo-blue-light);
+}
+
+.lo-page__date {
+  margin: 0 0 1rem;
+  color: var(--lo-text-soft);
+}
+
+/* The whole photo, never cropped (the watermark). A portrait photo is limited
+   in height and centred, so it doesn't push the text off the screen. */
+.lo-page__photo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 80vh;
+  margin: 0 auto 2rem;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+/* Phone: everything below each other, the facts first. */
+.lo-page__facts {
+  margin: 0 0 2rem;
+  padding: 0.5rem 1.25rem;
+  background: var(--lo-green-light);
+  border-top: 4px solid var(--lo-green-logo);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.lo-page__facts div {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--lo-line);
+}
+
+.lo-page__facts div:last-child {
+  border-bottom: 0;
+}
+
+.lo-page__facts dt {
+  font-weight: 400;
+  color: var(--lo-text-soft);
+}
+
+.lo-page__facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* From 900 px: the text on the left, the facts in a box on the right. */
+@media (min-width: 900px) {
+  .lo-page__columns--facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .lo-page__columns--facts .lo-page__text {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .lo-page__columns--facts .lo-page__facts {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.lo-page__changed {
+  margin: 2.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--lo-text-soft);
+}

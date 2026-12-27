@@ -1,0 +1,20 @@
+/* The colours of Landschap Oost, in one place (27 December 2026): water and
+   forest, from the logo. Change a shade here and it changes everywhere. The
+   own theme takes these names over later (roadmap, front-end theme).
+
+   Green = the look (titles, boxes). Blue = everything you can click.
+   The two logo colours are too light for text on white: accents only. */
+:root {
+  --lo-green-logo: #00da3a;
+  --lo-green: #1b6e35;
+  --lo-green-dark: #14532d;
+  --lo-green-light: #eef7f0;
+
+  --lo-blue-logo: #00b6ed;
+  --lo-blue: #0b6793;
+  --lo-blue-dark: #0a4d70;
+  --lo-blue-light: #eaf5fb;
+
+  --lo-text-soft: #55616b;
+  --lo-line: #cfe6d6;
+}

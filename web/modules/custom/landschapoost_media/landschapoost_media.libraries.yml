@@ -72,3 +72,21 @@ region_map:
     - core/drupalSettings # the markers from the controller
     - core/once # build the map once per element
 # #endregion
+
+# #region content_page — the page of a hike or information post (document 18, part 11)
+# Attached by templates/landschapoost-page.html.twig.
+content_page:
+  css:
+    component:
+      css/content-page.css: {}
+  dependencies:
+    - landschapoost_media/colors
+# #endregion
+
+# #region colors — the colours of Landschap Oost as CSS variables (css/colors.css)
+# Loaded by the libraries that use them, through "dependencies".
+colors:
+  css:
+    base:
+      css/colors.css: {}
+# #endregion

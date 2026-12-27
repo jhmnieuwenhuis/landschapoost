@@ -1,0 +1,48 @@
+{#
+/**
+ * @file
+ * The page of a hike or an information post (document 18, part 11, piece 4).
+ *
+ * The title is not here: Drupal's page title block shows it above this.
+ *
+ * Variables from PageHooks::preprocessNode():
+ * - page.created, page.changed: dates as text
+ * - page.photo: src, srcset, width, height, alt — or NULL
+ * - page.facts: list of label + value; empty for an information post
+ */
+#}
+{{ attach_library('landschapoost_media/content_page') }}
+
+<article{{ attributes.addClass('lo-page', 'lo-page--' ~ node.bundle|clean_class, not node.isPublished() ? 'node--unpublished') }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+
+  <p class="lo-page__date">{{ page.created }}</p>
+
+  {% if page.photo %}
+    {# sizes: how wide the photo is shown, so the browser can choose a copy. #}
+    <img class="lo-page__photo"
+      src="{{ page.photo.src }}"
+      srcset="{{ page.photo.srcset }}"
+      sizes="(min-width: 1400px) 1000px, (min-width: 1000px) 72vw, 100vw"
+      width="{{ page.photo.width }}" height="{{ page.photo.height }}"
+      alt="{{ page.photo.alt }}">
+  {% endif %}
+
+  <div class="lo-page__columns{{ page.facts ? ' lo-page__columns--facts' }}">
+    {# First in the HTML, so a phone shows the facts above the text. #}
+    {% if page.facts %}
+      <dl class="lo-page__facts">
+        {% for fact in page.facts %}
+          <div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>
+        {% endfor %}
+      </dl>
+    {% endif %}
+
+    <div class="lo-page__text text-content">
+      {{ content.body }}
+    </div>
+  </div>
+
+  <p class="lo-page__changed">Laatst bijgewerkt: {{ page.changed }}</p>
+</article>
