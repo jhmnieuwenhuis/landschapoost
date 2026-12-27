@@ -1,0 +1,25 @@
+/* The points on the map of a hike: a coloured circle with a white picture
+   (document 18, part 11, pieces 4e and 4f). The pictures: js/route-tools.js. */
+.lo-point {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--lo-point, #55616b);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+}
+
+.lo-point svg {
+  width: 18px;
+  height: 18px;
+  fill: #fff;
+}
+
+.lo-point--start { --lo-point: var(--lo-green); }
+.lo-point--end { --lo-point: var(--lo-blue-dark); }
+.lo-point--parking { --lo-point: var(--lo-blue); }
+.lo-point--sight { --lo-point: #7a3b8f; }
+.lo-point--food { --lo-point: #9a5b13; }
+.lo-point--rest { --lo-point: #4c6b1f; }
+.lo-point--warning { --lo-point: #b3261e; }

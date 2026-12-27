@@ -88,6 +88,30 @@ route_map:
       preprocess: false
   dependencies:
     - landschapoost_media/colors
+    - landschapoost_media/route_tools
+# #endregion
+
+# #region route_tools — what the visitor's map and the edit map share (piece 4e)
+route_tools:
+  js:
+    js/route-tools.js: {}
+# #endregion
+
+# #region route_editor — the map on the edit form of a hike (piece 4e)
+# Attached by src/Hook/RouteEditorHooks.php.
+route_editor:
+  css:
+    component:
+      css/route-points.css: {}
+      css/route-editor.css: {}
+  js:
+    js/route-editor.js: {}
+  dependencies:
+    - landschapoost_media/colors
+    - landschapoost_media/leaflet
+    - landschapoost_media/route_tools
+    - core/drupal
+    - core/once
 # #endregion
 
 # #region content_page — the page of a hike or information post (document 18, part 11)

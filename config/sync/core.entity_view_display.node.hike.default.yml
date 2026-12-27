@@ -20,6 +20,7 @@ dependencies:
     - field.field.node.hike.field_public_transport
     - field.field.node.hike.field_remarks
     - field.field.node.hike.field_route_by
+    - field.field.node.hike.field_route_points
     - field.field.node.hike.field_route_type
     - field.field.node.hike.field_start_location
     - field.field.node.hike.field_subtitle
@@ -57,6 +58,7 @@ hidden:
   field_public_transport: true
   field_remarks: true
   field_route_by: true
+  field_route_points: true
   field_route_type: true
   field_start_location: true
   field_subtitle: true

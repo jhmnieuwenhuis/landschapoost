@@ -1,0 +1,69 @@
+/* The map on the edit form of a hike (document 18, part 11, piece 4e). */
+.lo-route-editor__map {
+  height: 480px;
+  border-radius: 4px;
+  z-index: 0; /* Leaflet's panes stay under the admin menus */
+  cursor: crosshair;
+}
+
+.lo-route-editor__note {
+  margin: 0.5rem 0 1rem;
+}
+
+/* The text box with the stored points: filled by the map, not typed in. */
+.lo-route-editor--ready .form-type--textarea,
+.lo-route-editor--ready .js-form-type-textarea {
+  display: none;
+}
+
+/* Start and end as the GPX file has them, until you place your own. */
+.lo-point--automatic {
+  opacity: 0.55;
+}
+
+.lo-route-editor__popup {
+  display: grid;
+  gap: 0.6rem;
+  width: 240px;
+}
+
+.lo-route-editor__popup label {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.lo-route-editor__popup select,
+.lo-route-editor__popup textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem;
+  border: 1px solid #8e929c;
+  border-radius: 3px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-weight: 400;
+}
+
+.lo-route-editor__buttons {
+  display: flex;
+  justify-content: space-between;
+}
+
+.lo-route-editor__buttons button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--lo-blue);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--lo-blue);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lo-route-editor__buttons .lo-route-editor__done {
+  background: var(--lo-blue);
+  color: #fff;
+}

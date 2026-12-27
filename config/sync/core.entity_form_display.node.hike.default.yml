@@ -20,6 +20,7 @@ dependencies:
     - field.field.node.hike.field_public_transport
     - field.field.node.hike.field_remarks
     - field.field.node.hike.field_route_by
+    - field.field.node.hike.field_route_points
     - field.field.node.hike.field_route_type
     - field.field.node.hike.field_start_location
     - field.field.node.hike.field_subtitle
@@ -171,6 +172,14 @@ content:
     region: content
     settings:
       size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_route_points:
+    type: string_textarea
+    weight: 26
+    region: content
+    settings:
+      rows: 3
       placeholder: ''
     third_party_settings: {  }
   field_route_type:

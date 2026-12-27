@@ -9,23 +9,17 @@
  *   <p class="lo-route__error" hidden>
  *
  * Nothing is loaded before the first click: not Leaflet, not the GPX file, not
- * the Kadaster's map. The same Leaflet and background as /fotos/regio
- * (js/region-map.js).
+ * the Kadaster's map. What it shares with the edit form: js/route-tools.js.
  */
 
 // #region settings
-// The Kadaster's BRT Achtergrondkaart, pastel. It has no pictures above level 19.
-const PASTEL = 'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/pastel/EPSG:3857/{z}/{x}/{y}.png';
-const ATTRIBUTION = 'Kaart: <a href="https://www.kadaster.nl">Kadaster</a>';
+const { createMap, readRoute, drawRoute, onNewWidth } = window.landschapoostRoute;   // js/route-tools.js
 
 const TEXT = {
   show: 'Toon de route op de kaart',
   hide: 'Verberg de kaart',
   loading: 'De kaart wordt geladen…',
 };
-
-// Start and end closer together than this (metres): a round walk, one marker.
-const SAME_PLACE = 100;
 // #endregion
 
 // #region loadLeaflet() — Leaflet's CSS and JS, once, on the first click
@@ -53,68 +47,22 @@ function loadLeaflet() {
 }
 // #endregion
 
-// #region readRoute() — the GPX file as lines of [lat, lon] points
-// A GPX file is XML. A recorded walk has track segments (<trkseg>) with points
-// (<trkpt>); a planned one can have a route (<rte>, <rtept>) instead. Each
-// segment is its own line, so a pause in the recording isn't drawn across.
-async function readRoute(url) {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`GPX: HTTP ${response.status}`);
-  }
-  const xml = new DOMParser().parseFromString(await response.text(), 'application/xml');
-
-  // '*' = whatever GPX version (namespace) the file names.
-  const lines = (part, point) => [...xml.getElementsByTagNameNS('*', part)]
-    .map((segment) => [...segment.getElementsByTagNameNS('*', point)]
-      .map((p) => [parseFloat(p.getAttribute('lat')), parseFloat(p.getAttribute('lon'))])
-      .filter(([lat, lon]) => Number.isFinite(lat) && Number.isFinite(lon)))
-    .filter((line) => line.length > 1);
-
-  const track = lines('trkseg', 'trkpt');
-  const route = track.length ? track : lines('rte', 'rtept');
-  if (!route.length) {
-    throw new Error('GPX: no route in the file');
-  }
-  return route;
-}
-// #endregion
-
 // #region drawMap() — background, line, start and end
 function drawMap(L, element, route) {
   // The colours of the site (css/colors.css).
   const colour = (name) => getComputedStyle(element).getPropertyValue(name).trim();
 
-  // No zooming with the scroll wheel: scrolling down the page must not get
-  // stuck in the map. Zoom with + and − or by pinching.
-  const map = L.map(element, { scrollWheelZoom: false, maxZoom: 18 });
-  L.tileLayer(PASTEL, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
+  const map = createMap(L, element);
+  const { bounds, start, end, round } = drawRoute(L, map, route);
 
-  // The line twice: a wide white one below, so it stands out everywhere.
-  L.polyline(route, { color: '#ffffff', weight: 8, opacity: 0.9 }).addTo(map);
-  const line = L.polyline(route, { color: colour('--lo-blue'), weight: 4 }).addTo(map);
-  const showAll = () => map.fitBounds(line.getBounds(), { padding: [25, 25], animate: false });
+  // Another width (a narrower window, a turned phone): the whole route again.
+  const showAll = () => map.fitBounds(bounds, { padding: [25, 25], animate: false });
   showAll();
-
-  // Another width (a narrower window, a turned phone, or the map opened again
-  // after that): zoom so the whole route fits again. Only the width counts: on a
-  // phone the height of the window changes with every scroll.
-  let width = element.clientWidth;
-  new ResizeObserver(() => {
-    if (element.clientWidth > 0 && element.clientWidth !== width) {   // 0 = hidden
-      width = element.clientWidth;
-      map.invalidateSize({ animate: false });
-      showAll();
-    }
-  }).observe(element);
+  onNewWidth(map, showAll);
 
   const dot = (point, label, fill) => L.circleMarker(point, {
     radius: 8, color: '#ffffff', weight: 2, fillColor: fill, fillOpacity: 1,
   }).bindTooltip(label).addTo(map);
-
-  const start = route[0][0];
-  const end = route.at(-1).at(-1);
-  const round = map.distance(start, end) < SAME_PLACE;
   if (!round) {
     dot(end, 'Einde', colour('--lo-blue-dark'));
   }
