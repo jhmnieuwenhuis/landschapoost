@@ -1,7 +1,7 @@
 /**
  * @file
- * The map on /fotos/regio and on /wandelingen: one marker per plaats
- * (document 18, part 10 and part 11, piece 5c).
+ * The map on /fotos/regio, /wandelingen and /informatie: one marker per plaats
+ * (document 18, part 10 and part 11, pieces 5c and 6b).
  *
  * Decided 25–26 December 2026:
  * - background: the Kadaster's BRT Achtergrondkaart, pastel;
@@ -9,8 +9,8 @@
  * - one marker per plaats at its centre point — never a photo's own spot.
  *
  * The markers come from SubjectController::regionMap() or OverviewHooks::map()
- * through drupalSettings: [{name, url, count, lat, lon}, …]; for hikes with a
- * label ('3 wandelingen') instead of a number of photos. Leaflet (1.9.4, in assets/leaflet) gives
+ * through drupalSettings: [{name, url, count, lat, lon}, …]; for hikes and
+ * posts with a label ('3 wandelingen') instead of a number of photos. Leaflet (1.9.4, in assets/leaflet) gives
  * the global L.
  */
 (function (Drupal, once) {

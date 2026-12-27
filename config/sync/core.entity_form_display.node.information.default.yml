@@ -8,9 +8,11 @@ dependencies:
     - field.field.node.information.field_info_subject
     - field.field.node.information.field_photo_collection
     - field.field.node.information.field_place
+    - field.field.node.information.field_sources
     - field.field.node.information.field_subtitle
     - node.type.information
   module:
+    - link
     - media_library
     - path
     - text
@@ -63,6 +65,14 @@ content:
     weight: 10
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_sources:
+    type: link_default
+    weight: 20
+    region: content
+    settings:
+      placeholder_url: ''
+      placeholder_title: ''
     third_party_settings: {  }
   field_subtitle:
     type: string_textfield

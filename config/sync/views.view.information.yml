@@ -5,6 +5,8 @@ dependencies:
   config:
     - core.entity_view_mode.node.card
     - node.type.information
+    - taxonomy.vocabulary.info_subject
+    - taxonomy.vocabulary.region
   module:
     - node
     - taxonomy
@@ -39,7 +41,10 @@ display:
           quantity: 5
       exposed_form:
         type: basic
-        options: {  }
+        options:
+          submit_button: 'Toon berichten'
+          reset_button: true
+          reset_button_label: 'Wis filters'
       access:
         type: perm
         options:
@@ -54,7 +59,7 @@ display:
           field: area_text_custom
           plugin_id: text_custom
           empty: true
-          content: 'Er is nog geen informatie.'
+          content: 'Geen berichten gevonden.'
       sorts:
         name:
           id: name
@@ -93,6 +98,60 @@ display:
           value:
             information: information
           group: 1
+        field_info_subject_target_id:
+          id: field_info_subject_target_id
+          table: node__field_info_subject
+          field: field_info_subject_target_id
+          plugin_id: taxonomy_index_tid
+          operator: or
+          value: {  }
+          group: 1
+          exposed: true
+          expose:
+            operator_id: ''
+            label: Onderwerp
+            use_operator: false
+            operator: onderwerp_op
+            identifier: onderwerp
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            reduce: false
+          vid: info_subject
+          type: select
+          hierarchy: false
+          limit: true
+          error_message: true
+        term_node_tid_depth:
+          id: term_node_tid_depth
+          table: node_field_data
+          field: term_node_tid_depth
+          entity_type: node
+          plugin_id: taxonomy_index_tid_depth
+          operator: or
+          value: {  }
+          group: 1
+          exposed: true
+          expose:
+            operator_id: ''
+            label: Plaats
+            use_operator: false
+            operator: plaats_op
+            identifier: plaats
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            reduce: false
+          vid: region
+          type: select
+          hierarchy: true
+          limit: true
+          error_message: true
+          depth: 1
       style:
         type: default
         options:
@@ -120,6 +179,7 @@ display:
       max-age: -1
       contexts:
         - 'languages:language_interface'
+        - url
         - url.query_args
         - 'user.node_grants:view'
         - user.permissions
@@ -136,6 +196,7 @@ display:
       max-age: -1
       contexts:
         - 'languages:language_interface'
+        - url
         - url.query_args
         - 'user.node_grants:view'
         - user.permissions

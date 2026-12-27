@@ -135,7 +135,7 @@ cards:
     - landschapoost_media/colors
 # #endregion
 
-# #region filters — the filters above the cards on /wandelingen (document 18, part 11, piece 5b)
+# #region filters — the filters above the cards on /wandelingen and /informatie (document 18, part 11, pieces 5b and 6b)
 # Attached by src/Hook/OverviewHooks.php.
 filters:
   css:

@@ -59,3 +59,9 @@ services:
     arguments: ["@current_route_match", "@landschapoost_media.content_address"]
     tags:
       - { name: event_subscriber }
+  # The lists below a page that lead to other pages (document 18, part 11, piece 6a).
+  landschapoost_media.related_content:
+    class: Drupal\landschapoost_media\RelatedContent
+    arguments: ["@entity_type.manager", "@landschapoost_media.content_values"]
+  # Alias by class name, so the hooks can ask for it by type.
+  Drupal\landschapoost_media\RelatedContent: "@landschapoost_media.related_content"

@@ -9,8 +9,11 @@ dependencies:
     - field.field.node.information.field_info_subject
     - field.field.node.information.field_photo_collection
     - field.field.node.information.field_place
+    - field.field.node.information.field_sources
     - field.field.node.information.field_subtitle
     - node.type.information
+  module:
+    - user
 id: node.information.card
 targetEntityType: node
 bundle: information
@@ -22,6 +25,7 @@ hidden:
   field_info_subject: true
   field_photo_collection: true
   field_place: true
+  field_sources: true
   field_subtitle: true
   langcode: true
   links: true

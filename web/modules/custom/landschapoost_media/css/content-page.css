@@ -80,7 +80,8 @@
   margin-top: 2.5rem;
 }
 
-.lo-page__section h2 {
+.lo-page__section h2,
+.lo-page__related h2 {
   margin: 0 0 1rem;
   font-size: 1.5rem;
   line-height: 1.3;
@@ -135,6 +136,16 @@
 .lo-page__links span {
   font-size: 0.875rem;
   color: var(--lo-text-soft);
+}
+
+/* The way to other pages: side by side when there is room for two lists. */
+.lo-page__related {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 2rem 2.5rem;
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--lo-line);
 }
 
 .lo-page__changed {

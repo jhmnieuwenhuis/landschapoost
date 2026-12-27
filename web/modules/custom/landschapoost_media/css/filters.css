@@ -1,4 +1,5 @@
-/* The filters above the cards on /wandelingen (document 18, part 11, piece 5b).
+/* The filters above the cards on /wandelingen and /informatie (document 18,
+   part 11, pieces 5b and 6b).
    The colours: css/colors.css. */
 .lo-filters {
   display: grid;
@@ -8,6 +9,11 @@
   padding: 1.1rem 1.25rem 1.25rem;
   border-radius: 4px;
   background: var(--lo-green-light);
+}
+
+/* Two filters on /informatie: wider, a subject can have a long name. */
+.lo-filters--information {
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
 }
 
 .lo-filters .form-item {
@@ -74,7 +80,7 @@ form.lo-filters .form-actions {
   outline-offset: 2px;
 }
 
-/* Olivero puts a large gap between the parts of a View; the number of hikes has
+/* Olivero puts a large gap between the parts of a View; the number of results has
    its own margins, and the page numbers get theirs back here. */
 .lo-cards.view {
   gap: 0;

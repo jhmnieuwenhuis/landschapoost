@@ -11,6 +11,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Url;
 use Drupal\file\FileInterface;
 use Drupal\landschapoost_media\ContentValues;
+use Drupal\landschapoost_media\RelatedContent;
 use Drupal\landschapoost_media\RoutePoints;
 use Drupal\link\LinkItemInterface;
 use Drupal\node\NodeInterface;
@@ -37,6 +38,7 @@ final class PageHooks
         private readonly EntityTypeManagerInterface $entityTypeManager,
         private readonly DateFormatterInterface $dateFormatter,
         private readonly ContentValues $values,
+        private readonly RelatedContent $related,
     ) {}
     // #endregion
 
@@ -46,7 +48,7 @@ final class PageHooks
      */
     // Drupal suggests node__hike__full by itself (content type + view mode).
     // Both names point to the same file; a part a content type doesn't have
-    // (the facts of an information post) is simply empty.
+    // (the route of an information post) is simply empty.
     #[Hook('theme')]
     public function theme(): array
     {
@@ -71,6 +73,8 @@ final class PageHooks
     //   gallery   = ['view' => render array, 'url' => '/collectie/64', 'count' => 43], or NULL
     //   route     = '/sites/…/route.gpx' for the map, or NULL
     //   points    = '[{"type":"parking","label":"Parkeren","lat":…,"lon":…,"text":"…"}, …]' for the map
+    //   sources   = [['label' => 'Kasteel Warmelo', 'url' => 'https://…'], …] of an information post
+    //   related   = the lists that lead to other pages (RelatedContent)
     #[Hook('preprocess_node')]
     public function preprocessNode(array &$variables): void
     {
@@ -86,18 +90,20 @@ final class PageHooks
         // Collects what the page depends on: when a photo or a term changes,
         // Drupal throws the cached page away.
         $cache = CacheableMetadata::createFromRenderArray($variables);
-        $isHike = $node->bundle() === 'hike';   // an information post has no facts, info or links
+        $isHike = $node->bundle() === 'hike';   // an information post has no route and no Praktische info
 
         $variables['page'] = [
             'created' => $this->dateFormatter->format((int) $node->getCreatedTime(), 'custom', 'j F Y'),
             'changed' => $this->dateFormatter->format((int) $node->getChangedTime(), 'custom', 'j F Y'),
             'photo' => $this->values->photo($node, $cache, self::PHOTO_STYLES),
-            'facts' => $isHike ? $this->facts($node, $cache) : [],
+            'facts' => $isHike ? $this->facts($node, $cache) : $this->informationFacts($node, $cache),
             'gallery' => $this->gallery($node, $cache),
             'practical' => $isHike ? $this->practical($node) : [],
             'links' => $isHike ? $this->links($node, $cache) : [],
             'route' => $isHike ? $this->route($node) : NULL,
             'points' => $isHike ? $this->points($node) : '[]',
+            'sources' => $isHike ? [] : $this->sources($node),
+            'related' => $this->related->lists($node, $cache),
         ];
 
         $cache->applyTo($variables);
@@ -130,6 +136,49 @@ final class PageHooks
             'field_walked_on' => $this->values->lastWalked($node),
             'field_route_by' => $this->values->text($node, 'field_route_by'),
         ], $urls);
+    }
+    // #endregion
+
+    // #region informationFacts() — the same box on an information post
+    // Both values lead to the filtered overview /informatie.
+    /**
+     * @return array<int, array{label: string, value: string, url: string|null}>
+     */
+    private function informationFacts(NodeInterface $node, CacheableMetadata $cache): array
+    {
+        $urls = [];
+        foreach (['field_info_subject' => 'onderwerp', 'field_place' => 'plaats'] as $field => $filter) {
+            $term = $node->get($field)->target_id;
+            $urls[$field] = $term
+                ? Url::fromUserInput('/informatie', ['query' => [$filter => $term]])->toString()
+                : NULL;
+        }
+        return $this->rows($node, [
+            'field_info_subject' => $this->values->termNames($node, 'field_info_subject', $cache),
+            'field_place' => $this->values->place($node, $cache),
+        ], $urls);
+    }
+    // #endregion
+
+    // #region sources() — Bronnen en links of an information post
+    // Without a link text the name of the website is shown: 'kasteelwarmelo.nl'.
+    /**
+     * @return array<int, array{label: string, url: string}>
+     */
+    private function sources(NodeInterface $node): array
+    {
+        if (!$node->hasField('field_sources')) {
+            return [];                               // code before config, during a deploy
+        }
+        $sources = [];
+        foreach ($node->get('field_sources') as $item) {
+            if ($item instanceof LinkItemInterface && !$item->isEmpty()) {
+                $url = $item->getUrl()->toString();
+                $site = (string) preg_replace('/^www\./', '', (string) parse_url($url, PHP_URL_HOST));
+                $sources[] = ['label' => trim((string) $item->title) ?: ($site ?: $url), 'url' => $url];
+            }
+        }
+        return $sources;
     }
     // #endregion
 

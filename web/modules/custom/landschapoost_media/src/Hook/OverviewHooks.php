@@ -13,16 +13,34 @@ use Drupal\landschapoost_media\PlaceCentres;
 use Drupal\views\ViewExecutable;
 
 /**
- * The map, the filters and the number of hikes on /wandelingen
- * (document 18, part 11, pieces 5b and 5c; design: document 17).
+ * The map, the filters and the number of results on /wandelingen and
+ * /informatie (document 18, part 11, pieces 5b, 5c and 6b; design: document 17).
  *
- * The filters themselves are set in the View "Wandelingen"; this class only
- * decides what the lists show.
+ * The filters themselves are set in the Views "Wandelingen" and "Informatie";
+ * this class only decides what the lists show.
  */
 final class OverviewHooks
 {
     // #region constants and constructor
-    private const VIEW = 'hikes';
+    // View => what it shows. The field holds the plaats for the list and the map.
+    private const OVERVIEWS = [
+        'hikes' => [
+            'type' => 'hike',
+            'field' => 'field_start_location',
+            'path' => '/wandelingen',
+            'one' => 'wandeling',
+            'many' => 'wandelingen',
+            'map' => 'Kaart met de startplaatsen van de wandelingen',
+        ],
+        'information' => [
+            'type' => 'information',
+            'field' => 'field_place',
+            'path' => '/informatie',
+            'one' => 'bericht',
+            'many' => 'berichten',
+            'map' => 'Kaart met de plaatsen waar de berichten over gaan',
+        ],
+    ];
 
     // The first choice of each list, instead of Drupal's "- Any -".
     private const ALL = [
@@ -30,6 +48,7 @@ final class OverviewHooks
         'afstand' => 'Alle afstanden',
         'moeilijkheid' => 'Alles',
         'landschap' => 'Alles',
+        'onderwerp' => 'Alle onderwerpen',
     ];
 
     public function __construct(
@@ -45,12 +64,22 @@ final class OverviewHooks
     public function formAlter(array &$form, FormStateInterface $form_state, string $form_id): void
     {
         $view = $form_state->get('view');
-        if (!$view instanceof ViewExecutable || $view->id() !== self::VIEW) {
+        $overview = $view instanceof ViewExecutable ? (self::OVERVIEWS[$view->id()] ?? NULL) : NULL;
+        if ($overview === NULL) {
             return;
         }
 
         if (isset($form['plaats'])) {
-            $form['plaats']['#options'] = ['All' => ''] + $this->places();
+            $form['plaats']['#options'] = ['All' => ''] + $this->places($overview);
+        }
+        if (isset($form['onderwerp'])) {
+            // Only subjects with a published post, as with the places.
+            $used = $this->used('information', 'field_info_subject');
+            $form['onderwerp']['#options'] = array_filter(
+                $form['onderwerp']['#options'],
+                static fn(int|string $id): bool => $id === 'All' || in_array((int) $id, $used, TRUE),
+                ARRAY_FILTER_USE_KEY,
+            );
         }
         foreach (self::ALL as $name => $label) {
             if (isset($form[$name]['#options']['All'])) {
@@ -58,29 +87,24 @@ final class OverviewHooks
             }
         }
         $form['#attributes']['class'][] = 'lo-filters';
+        $form['#attributes']['class'][] = 'lo-filters--' . $overview['type'];
         $form['#attached']['library'][] = 'landschapoost_media/filters';
     }
     // #endregion
 
-    // #region places() — only places with hikes, under their province
+    // #region places() — only places with results, under their province
     /**
      * ['Overijssel' => [1 => 'Heel Overijssel', 7 => 'Diepenheim', …], …]
      *
-     * A province with one plaats has no "Heel …": it would give the same hikes.
+     * A province with one plaats has no "Heel …": it would give the same.
+     *
+     * @param array<string, string> $overview  one of OVERVIEWS
      *
      * @return array<string, array<int, string>>
      */
-    private function places(): array
+    private function places(array $overview): array
     {
-        // Which places do published hikes start from? Counted by the database,
-        // so 200 hikes need not be loaded.
-        $rows = $this->entityTypeManager->getStorage('node')->getAggregateQuery()
-            ->accessCheck(TRUE)
-            ->condition('type', 'hike')
-            ->condition('status', 1)
-            ->groupBy('field_start_location')
-            ->execute();
-        $used = array_filter(array_map('intval', array_column($rows, 'field_start_location_target_id')));
+        $used = $this->used($overview['type'], $overview['field']);
 
         /** @var \Drupal\taxonomy\TermStorageInterface $terms */
         $terms = $this->entityTypeManager->getStorage('taxonomy_term');
@@ -106,6 +130,23 @@ final class OverviewHooks
     }
     // #endregion
 
+    // #region used() — the terms that published content points to
+    // Looked up by the database, so 200 hikes need not be loaded.
+    /**
+     * @return int[]
+     */
+    private function used(string $type, string $field): array
+    {
+        $rows = $this->entityTypeManager->getStorage('node')->getAggregateQuery()
+            ->accessCheck(TRUE)
+            ->condition('type', $type)
+            ->condition('status', 1)
+            ->groupBy($field)
+            ->execute();
+        return array_filter(array_map('intval', array_column($rows, $field . '_target_id')));
+    }
+    // #endregion
+
     // #region preprocessView() — the map above the filters, "7 wandelingen" above the cards
     /**
      * Implements hook_preprocess_HOOK() for views_view.
@@ -114,34 +155,35 @@ final class OverviewHooks
     public function preprocessView(array &$variables): void
     {
         $view = $variables['view'] ?? NULL;
-        if (!$view instanceof ViewExecutable || $view->id() !== self::VIEW || !$view->total_rows) {
+        $overview = $view instanceof ViewExecutable ? (self::OVERVIEWS[$view->id()] ?? NULL) : NULL;
+        if ($overview === NULL || !$view->total_rows) {
             return;                              // none: "Geen wandelingen gevonden." stands there
         }
-        $variables['header']['lo_map'] = $this->map($view);
+        $variables['header']['lo_map'] = $this->map($view, $overview);
 
         $count = (int) $view->total_rows;        // all pages together
         $variables['attachment_before'] = [
             '#type' => 'html_tag',
             '#tag' => 'p',
             '#attributes' => ['class' => ['lo-count']],
-            '#value' => $this->label($count),
+            '#value' => $this->label($count, $overview),
         ];
     }
 
-    private function label(int $count): string
+    private function label(int $count, array $overview): string
     {
-        return $count . ($count === 1 ? ' wandeling' : ' wandelingen');
+        return $count . ' ' . $overview[$count === 1 ? 'one' : 'many'];
     }
     // #endregion
 
-    // #region map() — one marker per Startplaats, for the hikes the filters leave
+    // #region map() — one marker per plaats, for what the filters leave
     // The same map as /fotos/regio (js/region-map.js). It follows the filters
     // (decided 27 December 2026) and shows all pages together, not only the 24
     // hikes of this page. A click leads to the hikes of that plaats, with the
     // other filters still on.
-    private function map(ViewExecutable $view): array
+    private function map(ViewExecutable $view, array $overview): array
     {
-        $perPlace = $this->countPerPlace($view);
+        $perPlace = $this->countPerPlace($view, $overview['field']);
         $chosen = array_filter(
             array_intersect_key($view->getExposedInput(), self::ALL),
             static fn(mixed $value): bool => is_string($value) && $value !== '' && $value !== 'All',
@@ -156,8 +198,8 @@ final class OverviewHooks
             }
             $markers[] = [
                 'name' => $place->label(),
-                'url' => Url::fromUserInput('/wandelingen', ['query' => ['plaats' => $id] + $chosen])->toString(),
-                'label' => $this->label($perPlace[$id]),
+                'url' => Url::fromUserInput($overview['path'], ['query' => ['plaats' => $id] + $chosen])->toString(),
+                'label' => $this->label($perPlace[$id], $overview),
                 'lat' => (float) $centre->lat,
                 'lon' => (float) $centre->lon,
             ];
@@ -170,9 +212,9 @@ final class OverviewHooks
             '#type' => 'html_tag',
             '#tag' => 'div',
             '#attributes' => [
-                'class' => ['lo-region-map', 'lo-region-map--hikes'],
+                'class' => ['lo-region-map', 'lo-region-map--overview'],
                 'role' => 'region',
-                'aria-label' => 'Kaart met de startplaatsen van de wandelingen',
+                'aria-label' => $overview['map'],
             ],
             '#attached' => [
                 'library' => ['landschapoost_media/region_map'],
@@ -184,11 +226,11 @@ final class OverviewHooks
     }
     // #endregion
 
-    // #region countPerPlace() — plaats term ID => number of hikes
+    // #region countPerPlace() — plaats term ID => number of results
     /**
      * @return array<int, int>
      */
-    private function countPerPlace(ViewExecutable $view): array
+    private function countPerPlace(ViewExecutable $view, string $field): array
     {
         // The View's own query, with every filter in it, but without its pages.
         $query = $view->build_info['query'] ?? NULL;
@@ -197,21 +239,21 @@ final class OverviewHooks
         }
         $all = clone $query;
         $all->range();
-        $hikes = array_unique(array_column($all->execute()->fetchAll(\PDO::FETCH_ASSOC), 'nid'));
-        if ($hikes === []) {
+        $ids = array_unique(array_column($all->execute()->fetchAll(\PDO::FETCH_ASSOC), 'nid'));
+        if ($ids === []) {
             return [];
         }
 
         $rows = $this->entityTypeManager->getStorage('node')->getAggregateQuery()
             ->accessCheck(TRUE)
-            ->condition('nid', $hikes, 'IN')
-            ->groupBy('field_start_location')
+            ->condition('nid', $ids, 'IN')
+            ->groupBy($field)
             ->aggregate('nid', 'COUNT')
             ->execute();
         $counts = [];
         foreach ($rows as $row) {
-            if ($row['field_start_location_target_id']) {
-                $counts[(int) $row['field_start_location_target_id']] = (int) $row['nid_count'];
+            if ($row[$field . '_target_id']) {       // Plaats is optional on a post
+                $counts[(int) $row[$field . '_target_id']] = (int) $row['nid_count'];
             }
         }
         return $counts;

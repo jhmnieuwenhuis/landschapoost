@@ -13,14 +13,14 @@
   }
 }
 
-/* On /wandelingen the filters and the cards should stay in sight: lower. */
-.lo-region-map--hikes {
+/* On /wandelingen and /informatie the filters and the cards should stay in sight: lower. */
+.lo-region-map--overview {
   height: 340px;
   margin-bottom: 1.25rem;
 }
 
 @media (max-width: 600px) {
-  .lo-region-map--hikes {
+  .lo-region-map--overview {
     height: 240px;
   }
 }

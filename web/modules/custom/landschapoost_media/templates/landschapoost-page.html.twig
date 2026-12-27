@@ -8,12 +8,14 @@
  * Variables from PageHooks::preprocessNode():
  * - page.created, page.changed: dates as text
  * - page.photo: src, srcset, width, height, alt — or NULL
- * - page.facts: list of label + value; empty for an information post
+ * - page.facts: list of label + value + url (or NULL)
  * - page.gallery: view (the first 8 photos), url (or NULL), count — or NULL
  * - page.practical: the same, for the table Praktische info
  * - page.links: list of label, url, size (or NULL), download (true/false)
  * - page.route: the address of the GPX file for the map, or NULL
  * - page.points: the points for the map, as JSON
+ * - page.sources: list of label + url (information post)
+ * - page.related: lists with heading, items (label, url, extra) and more (label, url, or NULL)
  */
 #}
 {{ attach_library('landschapoost_media/content_page') }}
@@ -91,6 +93,35 @@
         </div>
       {% endif %}
     </section>
+  {% endif %}
+
+  {% if page.sources %}
+    <section class="lo-page__section">
+      <h2>Bronnen en links</h2>
+      <ul class="lo-page__links">
+        {% for source in page.sources %}
+          <li><a href="{{ source.url }}">{{ source.label }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if page.related %}
+    <div class="lo-page__related">
+      {% for list in page.related %}
+        <section>
+          <h2>{{ list.heading }}</h2>
+          <ul class="lo-page__links">
+            {% for item in list.items %}
+              <li><a href="{{ item.url }}">{{ item.label }}</a>{% if item.extra %} <span>({{ item.extra }})</span>{% endif %}</li>
+            {% endfor %}
+          </ul>
+          {% if list.more %}
+            <p class="lo-page__all"><a href="{{ list.more.url }}">{{ list.more.label }}</a></p>
+          {% endif %}
+        </section>
+      {% endfor %}
+    </div>
   {% endif %}
 
   <p class="lo-page__changed">Laatst bijgewerkt: {{ page.changed }}</p>
