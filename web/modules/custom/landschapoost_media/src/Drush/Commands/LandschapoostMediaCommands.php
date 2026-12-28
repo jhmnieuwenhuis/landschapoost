@@ -312,7 +312,9 @@ final class LandschapoostMediaCommands extends DrushCommands
             return NULL;
         }
 
-        // The camera clock is on CET all year; read the time as Amsterdam local time, like Lightroom shows it.
+        // I set the camera to summer and winter time, so its clock shows Dutch time:
+        // read it as Amsterdam local time. The time zone in the file
+        // (OffsetTimeOriginal) is ignored: the camera leaves it at +01:00.
         $date = \DateTimeImmutable::createFromFormat('Y:m:d H:i:s', $value, new \DateTimeZone(date_default_timezone_get()));
 
         return $date ? $date->getTimestamp() : NULL;

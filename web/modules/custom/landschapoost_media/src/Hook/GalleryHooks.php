@@ -9,6 +9,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\file\FileInterface;
 use Drupal\image\ImageStyleInterface;
+use Drupal\landschapoost_media\SunTime;
 use Drupal\media\MediaInterface;
 use Drupal\taxonomy\TermInterface;
 
@@ -189,7 +190,11 @@ final class GalleryHooks
             // (privacy, decided 25 December 2026).
             'place'    => $this->place($media),
             // Authored on = the shot time (set by the import); same format as the Media list.
-            'shot'     => $this->dateFormatter->format($media->getCreatedTime(), 'custom', 'd-m-Y H:i'),
+            // Then the sun: '20-05-2025 05:48 · 20 min na zonsopkomst'.
+            'shot'     => self::join([
+                $this->dateFormatter->format($media->getCreatedTime(), 'custom', 'd-m-Y H:i'),
+                $this->sun($media),
+            ]),
             // '1/500 s · f/8 · ISO 800 · 200 mm' — only the values the photo has.
             'details'  => self::join([
                 $exposure !== NULL ? $exposure . ' s' : NULL,
@@ -198,6 +203,25 @@ final class GalleryHooks
                 $focal !== NULL ? $focal . ' mm' : NULL,
             ]),
         ];
+    }
+    // #endregion
+
+    // #region sun() — '20 min na zonsopkomst'
+    // Calculated from the shot time and the photo's GPS. Without GPS (removed
+    // for privacy) the centre of the plaats is close enough: across a village
+    // the sun rises within the same few seconds. Neither: no text.
+    private function sun(MediaInterface $media): ?string
+    {
+        $spot = $media->hasField('field_gps') ? $media->get('field_gps')->first() : NULL;
+        if ($spot === NULL) {
+            $town = $media->hasField('field_location') ? $media->get('field_location')->entity : NULL;
+            $spot = $town instanceof TermInterface && $town->hasField('field_centroid')
+                ? $town->get('field_centroid')->first()
+                : NULL;
+        }
+        return $spot === NULL
+            ? NULL
+            : SunTime::describe((int) $media->getCreatedTime(), (float) $spot->lat, (float) $spot->lon);
     }
     // #endregion
 
