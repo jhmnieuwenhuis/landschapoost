@@ -53,7 +53,7 @@ final class ContentKeyHooks
 
     // #region ownCollections() — Fotocollectie without the subject collections
     // Decided 27 December 2026: nothing from Onderwerpen in this list (hundreds
-    // of photos of cows or mills say nothing about one hike), and not Site
+    // of photos of cows or mills say nothing about one hike), and not WebSite
     // either (the pictures for the texts). The sets are found by name, never by
     // ID: IDs differ per machine (document 17, Lightroom → Drupal image flow).
     private const COLLECTION_SETS = [

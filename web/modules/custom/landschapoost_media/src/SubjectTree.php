@@ -211,7 +211,7 @@ final class SubjectTree
     // The published Image photos in a collection, as visitors may see them.
     // Also for a plaats from Regio (document 18, 9.7): then the photos taken
     // there, but only those under Onderwerpen — photos that are only in
-    // Wandelingen, Info or Site stay out of the photo pages.
+    // Wandelingen, Info or WebSite stay out of the photo pages.
     private function photoQuery(TermInterface $collection): \Drupal\Core\Entity\Query\QueryInterface
     {
         $query = $this->entityTypeManager->getStorage('media')->getQuery()

@@ -44,7 +44,7 @@ final class TermCleanupCommands extends DrushCommands
     // Top terms (no parent) that stay even when empty: the site finds them by
     // name (SubjectTree), and Lightroom publishes into them.
     private const PROTECTED = [
-        'collection' => ['Onderwerpen', 'Wandelingen', 'Info', 'Site'],
+        'collection' => ['Onderwerpen', 'Wandelingen', 'Info', 'WebSite'],
     ];
     // #endregion
 
