@@ -19,11 +19,13 @@ dependencies:
     - field.field.node.hike.field_pdf
     - field.field.node.hike.field_photo_collection
     - field.field.node.hike.field_public_transport
+    - field.field.node.hike.field_references
     - field.field.node.hike.field_related_information
     - field.field.node.hike.field_remarks
     - field.field.node.hike.field_route_by
     - field.field.node.hike.field_route_points
     - field.field.node.hike.field_route_type
+    - field.field.node.hike.field_sources
     - field.field.node.hike.field_start_location
     - field.field.node.hike.field_subtitle
     - field.field.node.hike.field_walked_on
@@ -59,11 +61,13 @@ hidden:
   field_pdf: true
   field_photo_collection: true
   field_public_transport: true
+  field_references: true
   field_related_information: true
   field_remarks: true
   field_route_by: true
   field_route_points: true
   field_route_type: true
+  field_sources: true
   field_start_location: true
   field_subtitle: true
   field_walked_on: true

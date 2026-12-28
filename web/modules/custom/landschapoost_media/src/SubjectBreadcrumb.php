@@ -23,7 +23,7 @@ use Drupal\taxonomy\TermInterface;
  *   /fotos/alle            Home › Foto's
  *   /fotos/dieren/koeien   Home › Foto's › Dieren
  *   /fotos/regio           Home › Foto's
- *   /fotos/regio/laren     Home › Foto's › Regio
+ *   /fotos/regio/laren     Home › Foto's › Per plaats
  *   /collectie/64          Home › Foto's › Dieren      (Koeien, in Dieren)
  *
  * The current page itself is left out, as in Drupal's own breadcrumb.
@@ -83,9 +83,9 @@ final class SubjectBreadcrumb implements BreadcrumbBuilderInterface
             ]));
         }
 
-        // On a plaats page: also Regio.
+        // On a plaats page: also Per plaats.
         if ($route_match->getRouteName() === self::PLACE_ROUTE) {
-            $breadcrumb->addLink(Link::createFromRoute($this->t('Regio'), self::REGION_ROUTE));
+            $breadcrumb->addLink(Link::createFromRoute($this->t('Per plaats'), self::REGION_ROUTE));
         }
 
         // Rebuild per page, and when terms change (a renamed set or collection).

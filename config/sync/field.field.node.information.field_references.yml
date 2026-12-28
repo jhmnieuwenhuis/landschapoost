@@ -1,0 +1,19 @@
+uuid: 2d082480-3cf6-41be-b43f-ad2dbbbc1471
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_references
+    - node.type.information
+id: node.information.field_references
+field_name: field_references
+entity_type: node
+bundle: information
+label: Bronnen
+description: 'One source per line: a book, an archive, a person. A web address in it becomes a link.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

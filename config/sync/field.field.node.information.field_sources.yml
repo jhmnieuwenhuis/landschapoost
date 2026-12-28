@@ -11,8 +11,8 @@ id: node.information.field_sources
 field_name: field_sources
 entity_type: node
 bundle: information
-label: 'Bronnen en links'
-description: ''
+label: 'Externe links'
+description: 'Pages on other websites. Without a link text the name of the website is shown.'
 required: false
 translatable: true
 default_value: {  }

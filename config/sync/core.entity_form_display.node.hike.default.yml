@@ -19,11 +19,13 @@ dependencies:
     - field.field.node.hike.field_pdf
     - field.field.node.hike.field_photo_collection
     - field.field.node.hike.field_public_transport
+    - field.field.node.hike.field_references
     - field.field.node.hike.field_related_information
     - field.field.node.hike.field_remarks
     - field.field.node.hike.field_route_by
     - field.field.node.hike.field_route_points
     - field.field.node.hike.field_route_type
+    - field.field.node.hike.field_sources
     - field.field.node.hike.field_start_location
     - field.field.node.hike.field_subtitle
     - field.field.node.hike.field_walked_on
@@ -156,6 +158,14 @@ content:
       rows: 5
       placeholder: ''
     third_party_settings: {  }
+  field_references:
+    type: string_textfield
+    weight: 27
+    region: content
+    settings:
+      size: 100
+      placeholder: ''
+    third_party_settings: {  }
   field_related_information:
     type: entity_reference_autocomplete
     weight: 22
@@ -195,6 +205,14 @@ content:
     weight: 12
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_sources:
+    type: link_default
+    weight: 28
+    region: content
+    settings:
+      placeholder_url: ''
+      placeholder_title: ''
     third_party_settings: {  }
   field_start_location:
     type: options_select

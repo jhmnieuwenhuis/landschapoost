@@ -131,6 +131,7 @@
 
 .lo-page__links li {
   margin: 0 0 0.5rem;
+  overflow-wrap: anywhere; /* a long web address breaks, also on a phone */
 }
 
 .lo-page__links span {

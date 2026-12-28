@@ -73,7 +73,8 @@ final class PageHooks
     //   gallery   = ['view' => render array, 'url' => '/collectie/64', 'count' => 43], or NULL
     //   route     = '/sites/…/route.gpx' for the map, or NULL
     //   points    = '[{"type":"parking","label":"Parkeren","lat":…,"lon":…,"text":"…"}, …]' for the map
-    //   sources   = [['label' => 'Kasteel Warmelo', 'url' => 'https://…'], …] of an information post
+    //   references = Bronnen: per line its parts, [[['text' => 'Zie ', 'url' => NULL], ['text' => 'https://…', 'url' => 'https://…']], …]
+    //   sources   = Externe links: [['label' => 'Kasteel Warmelo', 'url' => 'https://…'], …]
     //   related   = the lists that lead to other pages (RelatedContent)
     #[Hook('preprocess_node')]
     public function preprocessNode(array &$variables): void
@@ -102,7 +103,8 @@ final class PageHooks
             'links' => $isHike ? $this->links($node, $cache) : [],
             'route' => $isHike ? $this->route($node) : NULL,
             'points' => $isHike ? $this->points($node) : '[]',
-            'sources' => $isHike ? [] : $this->sources($node),
+            'references' => $this->references($node),
+            'sources' => $this->sources($node),
             'related' => $this->related->lists($node, $cache),
         ];
 
@@ -160,7 +162,36 @@ final class PageHooks
     }
     // #endregion
 
-    // #region sources() — Bronnen en links of an information post
+    // #region references() — Bronnen, one line per source
+    // Plain text, as typed. A web address in it becomes a link: the line is cut
+    // into parts, and the template prints each part as text or as a link.
+    /**
+     * @return array<int, array<int, array{text: string, url: string|null}>>
+     */
+    private function references(NodeInterface $node): array
+    {
+        if (!$node->hasField('field_references')) {
+            return [];                               // code before config, during a deploy
+        }
+        $lines = [];
+        foreach ($node->get('field_references') as $item) {
+            $line = trim((string) $item->value);
+            if ($line === '') {
+                continue;
+            }
+            // The brackets keep the addresses themselves in the result. A full
+            // stop, comma or bracket right after an address isn't part of it.
+            $parts = preg_split('~(https?://[^\s<>"]*[^\s<>".,;:!?)\]])~i', $line, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+            $lines[] = array_map(static fn(string $part): array => [
+                'text' => $part,
+                'url' => preg_match('~^https?://~i', $part) ? $part : NULL,
+            ], $parts ?: [$line]);
+        }
+        return $lines;
+    }
+    // #endregion
+
+    // #region sources() — Externe links (field_sources, once called Bronnen en links)
     // Without a link text the name of the website is shown: 'kasteelwarmelo.nl'.
     /**
      * @return array<int, array{label: string, url: string}>

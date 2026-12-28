@@ -1,0 +1,21 @@
+uuid: 1c9c161d-03ea-49e0-a349-d07e5ae681ed
+langcode: nl
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_references
+field_name: field_references
+entity_type: node
+type: string
+settings:
+  max_length: 500
+  case_sensitive: false
+  is_ascii: false
+module: core
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

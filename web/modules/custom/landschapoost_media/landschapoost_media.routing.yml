@@ -25,7 +25,7 @@ landschapoost_media.region:
   path: "/fotos/regio"
   defaults:
     _controller: '\Drupal\landschapoost_media\Controller\SubjectController::region'
-    _title: "Regio"
+    _title: "Per plaats"
   requirements:
     _permission: "access content"
 

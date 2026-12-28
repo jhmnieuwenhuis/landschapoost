@@ -14,7 +14,8 @@
  * - page.links: list of label, url, size (or NULL), download (true/false)
  * - page.route: the address of the GPX file for the map, or NULL
  * - page.points: the points for the map, as JSON
- * - page.sources: list of label + url (information post)
+ * - page.references: Bronnen, per line a list of text + url (or NULL)
+ * - page.sources: Externe links, list of label + url
  * - page.related: lists with heading, items (label, url, extra) and more (label, url, or NULL)
  */
 #}
@@ -95,9 +96,20 @@
     </section>
   {% endif %}
 
+  {% if page.references %}
+    <section class="lo-page__section">
+      <h2>Bronnen</h2>
+      <ul class="lo-page__links">
+        {% for line in page.references %}
+          <li>{% for part in line %}{% if part.url %}<a href="{{ part.url }}">{{ part.text }}</a>{% else %}{{ part.text }}{% endif %}{% endfor %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
   {% if page.sources %}
     <section class="lo-page__section">
-      <h2>Bronnen en links</h2>
+      <h2>Externe links</h2>
       <ul class="lo-page__links">
         {% for source in page.sources %}
           <li><a href="{{ source.url }}">{{ source.label }}</a></li>

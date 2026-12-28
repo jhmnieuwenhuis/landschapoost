@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The photo pages (document 18, 9.5):
  *
- *   /fotos                       "Alle foto's" first, then one tile per set (Dieren, Gebouwen, …), then Regio
+ *   /fotos                       "Alle foto's" first, then one tile per set (Dieren, Gebouwen, …), then Per plaats
  *   /fotos/alle                  every photo of every set together, one gallery
  *   /fotos/gebouwen              one tile per collection, Alle first ("Alle foto's")
  *   /fotos/gebouwen/boerderijen  the collection's gallery (the View of 18 · 9.2)
@@ -37,7 +37,7 @@ final class SubjectController extends ControllerBase
     ) {}
     // #endregion
 
-    // #region overview() — /fotos: "Alle foto's", one tile per set, then Regio
+    // #region overview() — /fotos: "Alle foto's", one tile per set, then Per plaats
     // No photo twice on the page (decided 23 December 2026): the sets choose
     // their covers first, "Alle foto's" last — it can pick from everything.
     public function overview(): array
@@ -54,7 +54,7 @@ final class SubjectController extends ControllerBase
             }
         }
 
-        // Regio: after the subjects (18 · 9.7). No photo with a place → no tile.
+        // Per plaats: after the subjects (18 · 9.7). No photo with a place → no tile.
         $places = $this->regionPlaces->places();
         if ($places) {
             $cover = $this->newestCover($places, $used);
@@ -63,7 +63,7 @@ final class SubjectController extends ControllerBase
             }
             $tiles[] = $this->tileFor(
                 $cover,
-                (string) $this->t('Regio'),
+                (string) $this->t('Per plaats'),
                 Url::fromRoute('landschapoost_media.region')
             );
         }

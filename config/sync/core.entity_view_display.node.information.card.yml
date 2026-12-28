@@ -10,6 +10,7 @@ dependencies:
     - field.field.node.information.field_info_subject
     - field.field.node.information.field_photo_collection
     - field.field.node.information.field_place
+    - field.field.node.information.field_references
     - field.field.node.information.field_related_hikes
     - field.field.node.information.field_sources
     - field.field.node.information.field_subtitle
@@ -28,6 +29,7 @@ hidden:
   field_info_subject: true
   field_photo_collection: true
   field_place: true
+  field_references: true
   field_related_hikes: true
   field_sources: true
   field_subtitle: true
