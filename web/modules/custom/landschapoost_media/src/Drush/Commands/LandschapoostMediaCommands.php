@@ -345,7 +345,7 @@ final class LandschapoostMediaCommands extends DrushCommands
 
         // The media item: name = file name without extension, owned by user 1,
         // published, "Authored on" = the shot time (or now), alt text = name
-        // for now (alt texts are refined by hand later — document 21).
+        // for now: on save the hook fillAlt() replaces it with Lightroom's title.
         $media = $this->entityTypeManager->getStorage('media')->create([
             'bundle' => 'image',
             'name' => $name,
@@ -364,7 +364,8 @@ final class LandschapoostMediaCommands extends DrushCommands
      * Overwrites the media item's file with the newer version and saves it.
      */
     // A re-published photo keeps its media item and its file name; only the
-    // bytes on disk are replaced. Everything set by hand (alt text, …) stays.
+    // bytes on disk are replaced. An alt text written by hand stays
+    // (fillAlt() in LandschapoostMediaHooks).
     private function updateMedia(string $path, MediaInterface $media): void
     {
         $file = $media->get('field_media_image')->entity;

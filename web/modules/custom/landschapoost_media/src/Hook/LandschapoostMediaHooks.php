@@ -397,7 +397,38 @@ class LandschapoostMediaHooks
             // NULL empties the field — Lightroom wins, as with GPS.
             $media->set($field, $values[$key]);
         }
+
+        // Only now, so it sees the title that was just read from the file.
+        $this->fillAlt($media);
     }
+
+    // #region fillAlt() — the alt text follows Lightroom's title
+    // For visitors with a screen reader. Three texts count as filled in by the
+    // import and may be replaced: nothing, the file name, and the title as it
+    // was at the last save. Anything else was written by hand and stays.
+    private function fillAlt(MediaInterface $media): void
+    {
+        if (!$media->hasField('field_title')) {
+            return;
+        }
+        $image = $media->get('field_media_image')->first();
+        $alt = trim((string) $image->alt);
+        // getOriginal() = the photo as it is in the database now; NULL for a new one.
+        $oldTitle = trim((string) $media->getOriginal()?->get('field_title')->value);
+        if (!in_array($alt, ['', $media->getName(), $oldTitle], true)) {
+            return;
+        }
+
+        // No title in Lightroom: the file name, because the form requires a text.
+        $new = trim((string) $media->get('field_title')->value) ?: $media->getName();
+        if ($alt === $new) {
+            return;
+        }
+        $image->set('alt', $new);
+        // The small picture in the Media list has a copy of the alt text.
+        $media->get('thumbnail')->first()?->set('alt', $new);
+    }
+    // #endregion
 
     /**
      * TRUE when the stored value and the value from the file are the same.
