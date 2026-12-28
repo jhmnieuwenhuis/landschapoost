@@ -1,0 +1,26 @@
+/* The hint on a map: two fingers (document 18, part 11, piece 7). */
+.lo-map-hint {
+  position: absolute;
+  z-index: 1100; /* above Leaflet's buttons (1000) */
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 50%);
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none; /* only to read: a touch goes to the map */
+  transition: opacity 0.25s;
+}
+
+.lo-map-hint--shown {
+  opacity: 1;
+}
+
+/* A point on the edit form is dragged with one finger, the page stays put. */
+.lo-route-editor__map .leaflet-marker-draggable {
+  touch-action: none;
+}

@@ -44,8 +44,10 @@
 
         // #region The map, background and boundaries
         // No zooming with the scroll wheel: scrolling down the page must not
-        // get stuck in the map. Zoom with + and − or by pinching.
+        // get stuck in the map. Zoom with + and − or with two fingers
+        // (js/map-touch.js).
         const map = L.map(element, { scrollWheelZoom: false, minZoom: 7, maxZoom: 14 });
+        window.landschapoostMapTouch(map);
         L.tileLayer(PASTEL, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
         L.tileLayer.wms(BOUNDARIES, {
           layers: 'Gemeentegebied',

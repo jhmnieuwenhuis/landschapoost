@@ -21,9 +21,10 @@
 
   // #region createMap() — the map with its background
   // No zooming with the scroll wheel: scrolling down the page must not get
-  // stuck in the map. Zoom with + and − or by pinching.
+  // stuck in the map. Zoom with + and − or with two fingers (js/map-touch.js).
   function createMap(L, element) {
     const map = L.map(element, { scrollWheelZoom: false, maxZoom: 19 });
+    window.landschapoostMapTouch(map);
     L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
     return map;
   }

@@ -58,6 +58,16 @@ leaflet:
     assets/leaflet/leaflet.js: { minified: true }
 # #endregion
 
+# #region map_touch — on a phone: one finger scrolls the page, two move the map (piece 7)
+# Loaded by the libraries of the maps, through "dependencies".
+map_touch:
+  css:
+    component:
+      css/map-touch.css: {}
+  js:
+    js/map-touch.js: {}
+# #endregion
+
 # #region region_map — the map on /fotos/regio (document 18, part 10)
 # Attached by SubjectController::regionMap(), only when a plaats has a centre.
 region_map:
@@ -68,6 +78,7 @@ region_map:
     js/region-map.js: {}
   dependencies:
     - landschapoost_media/leaflet # the global L
+    - landschapoost_media/map_touch # two fingers on a phone
     - core/drupal # Drupal.behaviors, Drupal.checkPlain
     - core/drupalSettings # the markers from the controller
     - core/once # build the map once per element
@@ -96,6 +107,8 @@ route_map:
 route_tools:
   js:
     js/route-tools.js: {}
+  dependencies:
+    - landschapoost_media/map_touch
 # #endregion
 
 # #region route_editor — the map on the edit form of a hike (piece 4e)
