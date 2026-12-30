@@ -177,14 +177,15 @@
           const drawn = drawRoute(L, map, route);
           bounds = drawn.bounds;
           showAll();
-          const mark = (type, point) => {
+          const mark = (type, point, icon = type) => {
             automatic[type] = L.marker(point, {
-              icon: pointIcon(L, type), interactive: false, keyboard: false, zIndexOffset: -1000,
+              icon: pointIcon(L, icon), interactive: false, keyboard: false, zIndexOffset: -1000,
             });
             // Setting className on the icon would replace Leaflet's own, so add it.
             automatic[type].on('add', () => automatic[type].getElement().classList.add('lo-point--automatic'));
           };
-          mark('start', drawn.start);
+          // A round walk: one marker, the circular arrow (start and end).
+          mark('start', drawn.start, drawn.round ? 'round' : 'start');
           if (!drawn.round) {
             mark('end', drawn.end);
           }

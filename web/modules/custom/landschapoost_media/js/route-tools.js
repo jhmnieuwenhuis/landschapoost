@@ -70,7 +70,7 @@
   // #endregion
 
   // #region pointIcon() — a round marker with a white picture, per type
-  // The keys are those of RoutePoints::TYPES; the colours: css/route-points.css.
+  // The keys are those of RoutePoints::TYPES, plus 'round'; the colours: css/route-points.css.
   const PICTURES = {
     start: 'M8 5l11 7-11 7z',
     end: 'M6 3h2v18H6zM8 4h11l-3 4 3 4H8z',
@@ -78,7 +78,10 @@
     sight: 'M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z',
     food: 'M4 8h13v2h1.5a3 3 0 0 1 0 6h-1.9a5 5 0 0 1-4.6 3H9a5 5 0 0 1-5-5zM17 12v2h1.5a1 1 0 0 0 0-2zM8 3h1.6v3H8zM12 3h1.6v3H12z',
     rest: 'M4 6h16v3H4zM3 11.5h18V14h-2v5h-2v-5H7v5H5v-5H3z',
+    bench: 'M3.5 3.5h17v2.2h-17zM3.5 7h17v2.2h-17zM5.5 9.2h2v1.8h-2zM16.5 9.2h2v1.8h-2zM3 11h18v2.6H3zM5 13.6h2.2V20H5zM16.8 13.6H19V20h-2.2z',
     warning: 'M10.3 4h3.4l-.6 10h-2.2zM10.4 16.5h3.2v3.2h-3.2z',
+    // Not a type of its own: the start of a round walk, also its end (30 December 2026).
+    round: 'M20 12A8 8 0 1 1 16 5.07L14.75 7.24A5.5 5.5 0 1 0 17.5 12zM14 8.54L16.9 3.51L19.09 8.12z',
   };
 
   function pointIcon(L, type) {

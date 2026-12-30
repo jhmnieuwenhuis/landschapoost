@@ -26,6 +26,7 @@ final class RoutePoints
         'sight' => 'Bezienswaardigheid',
         'food' => 'Horeca',
         'rest' => 'Rustpunt',
+        'bench' => 'Bankje',          // added 30 December 2026
         'warning' => 'Let op',
     ];
     private const MAX_TEXT = 300;

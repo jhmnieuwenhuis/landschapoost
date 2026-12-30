@@ -79,8 +79,11 @@ function drawMap(L, element, route, points) {
     all.push({ type: 'end', label: 'Einde', lat: end[0], lon: end[1] });
   }
 
+  // A round walk without its own end: the start is the end too, so a circular arrow.
+  const iconOf = (type) => (type === 'start' && round && !own('end') ? 'round' : type);
+
   all.forEach(({ type, label, lat, lon, text }) => {
-    L.marker([lat, lon], { icon: pointIcon(L, type), title: label, alt: label })
+    L.marker([lat, lon], { icon: pointIcon(L, iconOf(type)), title: label, alt: label })
       .bindPopup(popup(label, text), { minWidth: 140, maxWidth: 260 })
       .addTo(map);
     bounds.extend([lat, lon]);        // a car park beside the route is in sight too
