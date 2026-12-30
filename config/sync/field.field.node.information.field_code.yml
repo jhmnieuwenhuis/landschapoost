@@ -1,0 +1,19 @@
+uuid: b34d123d-132f-48ed-b23a-27b55d0eb74f
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_code
+    - node.type.information
+id: node.information.field_code
+field_name: field_code
+entity_type: node
+bundle: information
+label: Code
+description: 'Vast nummer, gegeven bij de eerste keer opslaan. Niet zichtbaar voor bezoekers.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

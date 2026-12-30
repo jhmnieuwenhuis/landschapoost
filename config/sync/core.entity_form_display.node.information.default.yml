@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.field.node.information.body
+    - field.field.node.information.field_code
     - field.field.node.information.field_featured_image
     - field.field.node.information.field_hidden_links
     - field.field.node.information.field_info_subject
@@ -39,6 +40,14 @@ content:
     weight: 10
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_code:
+    type: string_textfield
+    weight: -20
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
     third_party_settings: {  }
   field_featured_image:
     type: media_library_widget

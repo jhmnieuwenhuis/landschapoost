@@ -1,0 +1,19 @@
+uuid: 1820178e-bab2-42bf-91dd-6fb33e1b0802
+langcode: nl
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_code
+    - node.type.hike
+id: node.hike.field_code
+field_name: field_code
+entity_type: node
+bundle: hike
+label: Code
+description: 'Vast nummer, gegeven bij de eerste keer opslaan. Niet zichtbaar voor bezoekers.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

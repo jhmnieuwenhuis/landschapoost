@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.field.node.information.body
+    - field.field.node.information.field_code
     - field.field.node.information.field_featured_image
     - field.field.node.information.field_hidden_links
     - field.field.node.information.field_info_subject
@@ -30,6 +31,7 @@ content:
     weight: 0
     region: content
 hidden:
+  field_code: true
   field_featured_image: true
   field_hidden_links: true
   field_info_subject: true

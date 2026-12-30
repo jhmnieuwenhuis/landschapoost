@@ -27,6 +27,15 @@ final class ContentKey
         'information' => 'field_info_subject',
     ];
     public const SUBTITLE_FIELD = 'field_subtitle';
+
+    // The fixed code of each item (decided 30 December 2026): a letter per
+    // content type + four digits, W0001 / I0001. Given once, at the first save;
+    // never changes, never shown to visitors (document 17, section 1.2.3).
+    public const CODE_FIELD = 'field_code';
+    public const CODE_PREFIXES = [
+        'hike' => 'W',
+        'information' => 'I',
+    ];
     // #endregion
 
     // #region applies() — is this a content type with a key?

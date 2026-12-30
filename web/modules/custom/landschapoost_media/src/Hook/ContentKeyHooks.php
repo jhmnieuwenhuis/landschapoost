@@ -8,6 +8,7 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\State\StateInterface;
 use Drupal\landschapoost_media\ContentKey;
 use Drupal\node\NodeInterface;
 
@@ -18,12 +19,14 @@ use Drupal\node\NodeInterface;
  * - The title is never typed: "Group: Subtitle", set from the fields.
  * - A second item with the same group, creation day and subtitle is refused
  *   (the constraint LandschapoostUniqueContentKey, added to every node here).
+ * - Every item gets a fixed code at its first save, W0001 / I0001 (piece 3c).
  */
 final class ContentKeyHooks
 {
     // #region constructor
     public function __construct(
         private readonly EntityTypeManagerInterface $entityTypeManager,
+        private readonly StateInterface $state,
     ) {}
     // #endregion
 
@@ -43,6 +46,12 @@ final class ContentKeyHooks
         // Entity builders run after the form values are copied onto the node and
         // before it is validated — so the title exists when "required" is checked.
         $form['#entity_builders'][] = [self::class, 'buildTitle'];
+
+        // Code: read-only, and only once there is one (it is given at the first save).
+        if (isset($form[ContentKey::CODE_FIELD])) {
+            $form[ContentKey::CODE_FIELD]['#access'] = !$node->isNew();
+            $form[ContentKey::CODE_FIELD]['#disabled'] = TRUE;
+        }
 
         // Startplaats (hike) and Plaats (information): a dropdown grouped by province.
         $this->groupByProvince($form, 'field_start_location');
@@ -153,9 +162,51 @@ final class ContentKeyHooks
     #[Hook('node_presave')]
     public function nodePresave(NodeInterface $node): void
     {
-        if (ContentKey::applies($node) && ($title = ContentKey::title($node)) !== NULL) {
+        if (!ContentKey::applies($node)) {
+            return;
+        }
+        if (($title = ContentKey::title($node)) !== NULL) {
             $node->setTitle($title);
         }
+        if ($node->hasField(ContentKey::CODE_FIELD) && $node->get(ContentKey::CODE_FIELD)->isEmpty()) {
+            $this->assignCode($node);
+        }
+    }
+    // #endregion
+
+    // #region assignCode() — the next free code of this content type
+    // The last number given is kept in State (it travels with the database), so
+    // a deleted item's code is never given out again: a Lightroom gallery or a
+    // note may still carry it. The highest code in the database counts too, in
+    // case State was lost. A save that fails afterwards leaves a gap: harmless.
+    private function assignCode(NodeInterface $node): void
+    {
+        $bundle = $node->bundle();
+        $key = 'landschapoost_media.last_code.' . $bundle;
+
+        $next = max((int) $this->state->get($key, 0), $this->highestCode($bundle)) + 1;
+        $node->set(ContentKey::CODE_FIELD, sprintf('%s%04d', ContentKey::CODE_PREFIXES[$bundle], $next));
+        $this->state->set($key, $next);
+    }
+
+    // The highest number in use for this content type; 0 when there is none.
+    // Four digits with leading zeros, so sorting the text sorts the numbers.
+    private function highestCode(string $bundle): int
+    {
+        $storage = $this->entityTypeManager->getStorage('node');
+        $ids = $storage->getQuery()
+            ->accessCheck(FALSE)
+            ->condition('type', $bundle)
+            ->exists(ContentKey::CODE_FIELD)
+            ->sort(ContentKey::CODE_FIELD, 'DESC')
+            ->range(0, 1)
+            ->execute();
+        if ($ids === []) {
+            return 0;
+        }
+        /** @var \Drupal\node\NodeInterface $last */
+        $last = $storage->load(reset($ids));
+        return (int) substr((string) $last->get(ContentKey::CODE_FIELD)->value, 1);
     }
     // #endregion
 
