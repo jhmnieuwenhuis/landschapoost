@@ -26,6 +26,7 @@ final class GpxCleaner
     private const SYMBOLS = [
         'start' => 'Flag, Green',
         'end' => 'Flag, Red',
+        'startend' => 'Flag, Green',
         'parking' => 'Parking Area',
         'sight' => 'Scenic Area',
         'food' => 'Restaurant',

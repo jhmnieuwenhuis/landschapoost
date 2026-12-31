@@ -18,7 +18,7 @@
 }
 
 .lo-point--start,
-.lo-point--round { --lo-point: var(--lo-green); }
+.lo-point--startend { --lo-point: var(--lo-green); }
 .lo-point--end { --lo-point: var(--lo-blue-dark); }
 .lo-point--parking { --lo-point: var(--lo-blue); }
 .lo-point--sight { --lo-point: #7a3b8f; }

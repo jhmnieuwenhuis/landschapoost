@@ -48,9 +48,6 @@
 
         // #region save() — all markers into the text box
         const markers = new Set();      // each has .loPoint = { type, text }
-        const automatic = {};           // the start and end from the GPX file
-
-        const used = (type) => [...markers].some((marker) => marker.loPoint.type === type);
 
         const save = () => {
           const points = [...markers].map((marker) => {
@@ -63,15 +60,6 @@
             };
           });
           store.value = points.length ? JSON.stringify(points) : '';
-
-          // Your own start or end takes the place of the automatic one.
-          Object.entries(automatic).forEach(([type, marker]) => {
-            if (used(type)) {
-              marker.remove();
-            } else {
-              marker.addTo(map);
-            }
-          });
         };
         // #endregion
 
@@ -90,10 +78,8 @@
 
           const select = document.createElement('select');
           Object.entries(types).forEach(([type, name]) => {
-            const option = new Option(name, type, false, type === marker.loPoint.type);
-            // One start and one end per hike.
-            option.disabled = ['start', 'end'].includes(type) && type !== marker.loPoint.type && used(type);
-            select.add(option);
+            // Every type as often as needed: several starts, ends and car parks (31 December 2026).
+            select.add(new Option(name, type, false, type === marker.loPoint.type));
           });
           select.addEventListener('change', () => {
             marker.loPoint.type = select.value;
@@ -167,29 +153,16 @@
         // #endregion
 
         // #region the route from the GPX file
-        const HELP = 'Click on the map to add a point, drag a point to move it, click it to change or delete it. The points are stored when you save the hike.';
+        const HELP = 'Click on the map to add a point, drag a point to move it, click it to change or delete it. Place the start and end yourself too. The points are stored when you save the hike.';
         note.textContent = HELP;
         if (!element.dataset.gpx) {
           note.textContent = `${HELP} No route yet: upload the GPX file and save the hike once.`;
           return;
         }
         readRoute(element.dataset.gpx).then((route) => {
-          const drawn = drawRoute(L, map, route);
-          bounds = drawn.bounds;
+          // Only the line: start and end are points I place myself (31 December 2026).
+          bounds = drawRoute(L, map, route).bounds;
           showAll();
-          const mark = (type, point, icon = type) => {
-            automatic[type] = L.marker(point, {
-              icon: pointIcon(L, icon), interactive: false, keyboard: false, zIndexOffset: -1000,
-            });
-            // Setting className on the icon would replace Leaflet's own, so add it.
-            automatic[type].on('add', () => automatic[type].getElement().classList.add('lo-point--automatic'));
-          };
-          // A round walk: one marker, the circular arrow (start and end).
-          mark('start', drawn.start, drawn.round ? 'round' : 'start');
-          if (!drawn.round) {
-            mark('end', drawn.end);
-          }
-          save();
         }).catch((reason) => {
           console.error(reason);
           note.textContent = `${HELP} The route could not be read from the GPX file.`;

@@ -22,6 +22,7 @@ final class RoutePoints
     public const TYPES = [
         'start' => 'Start',
         'end' => 'Einde',
+        'startend' => 'Start en einde',   // added 31 December 2026: a round walk's start
         'parking' => 'Parkeren',
         'sight' => 'Bezienswaardigheid',
         'food' => 'Horeca',

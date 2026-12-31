@@ -17,7 +17,8 @@ use Drupal\node\NodeInterface;
 
 /**
  * Cleans the GPX file of a hike when the hike is saved, and writes my points on
- * the map into it (document 18, part 11, pieces 4d2 and 4g).
+ * the map into it (document 18, part 11, pieces 4d2 and 4g). Without a GPX file
+ * the points go too (31 December 2026).
  */
 final class GpxHooks
 {
@@ -43,6 +44,7 @@ final class GpxHooks
         }
         $file = $node->get('field_gpx')->entity;
         if (!$file instanceof FileInterface) {
+            $this->forgetPoints($node);
             return;
         }
 
@@ -78,6 +80,21 @@ final class GpxHooks
             // The hike itself is saved; the file stays as it was uploaded.
             $this->messenger->addWarning('GPX file NOT cleaned, it may still hold times: ' . $e->getMessage() . '.');
         }
+    }
+    // #endregion
+
+    // #region forgetPoints() — no GPX file, no points
+    // Decided 31 December 2026: the points belong to the route. A GPX file
+    // removed and saved = a new route to come, so the old points mustn't
+    // reappear on it. A file replaced in one go (remove + upload before saving)
+    // keeps them: usually a corrected version of the same route.
+    private function forgetPoints(NodeInterface $node): void
+    {
+        if (!$node->hasField(RoutePoints::FIELD) || $node->get(RoutePoints::FIELD)->isEmpty()) {
+            return;
+        }
+        $node->set(RoutePoints::FIELD, NULL);
+        $this->messenger->addStatus('No GPX file: the points on the map are removed too.');
     }
     // #endregion
 

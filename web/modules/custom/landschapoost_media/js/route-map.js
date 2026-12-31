@@ -67,23 +67,12 @@ function popup(label, text) {
 // #region drawMap() — background, line, points
 function drawMap(L, element, route, points) {
   const map = createMap(L, element);
-  const { bounds, start, end, round } = drawRoute(L, map, route);
+  const { bounds } = drawRoute(L, map, route);
 
-  // Start and end from the GPX file, unless I placed my own.
-  const own = (type) => points.some((point) => point.type === type);
-  const all = [...points];
-  if (!own('start')) {
-    all.push({ type: 'start', label: round && !own('end') ? 'Start en einde' : 'Start', lat: start[0], lon: start[1] });
-  }
-  if (!own('end') && !round) {
-    all.push({ type: 'end', label: 'Einde', lat: end[0], lon: end[1] });
-  }
-
-  // A round walk without its own end: the start is the end too, so a circular arrow.
-  const iconOf = (type) => (type === 'start' && round && !own('end') ? 'round' : type);
-
-  all.forEach(({ type, label, lat, lon, text }) => {
-    L.marker([lat, lon], { icon: pointIcon(L, iconOf(type)), title: label, alt: label })
+  // Only the points I placed myself (decided 31 December 2026): no automatic
+  // start and end from the GPX file any more, they couldn't be moved or deleted.
+  points.forEach(({ type, label, lat, lon, text }) => {
+    L.marker([lat, lon], { icon: pointIcon(L, type), title: label, alt: label })
       .bindPopup(popup(label, text), { minWidth: 140, maxWidth: 260 })
       .addTo(map);
     bounds.extend([lat, lon]);        // a car park beside the route is in sight too
